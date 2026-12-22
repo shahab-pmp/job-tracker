@@ -261,6 +261,19 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .bars>.bar{grid-template-columns:104px 1fr 24px}
   .bars .bar>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* Jobs board in the same style as the dashboard: coloured headers, rounded panels, same spacing. */
+.col{background:var(--card);border-radius:16px;padding:8px}
+.col h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding:9px 14px;border-radius:12px;color:#fff;font-size:13px;font-weight:600}
+.col h3 b{font-size:20px;line-height:1.1}
+.none{margin:18px 0;text-align:center;color:var(--muted);font-size:12px}
+.job{background:var(--job)}
+.board{gap:12px}
+#view .card{border-radius:16px}
+@media (min-width:1000px) and (min-height:450px){
+  .col{padding:0 8px 8px}
+  .col h3{position:sticky;top:8px;margin:8px 0 10px;box-shadow:0 -8px 0 var(--card),0 8px 0 var(--card)}
+  #day,#src,#min{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -338,7 +351,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const STATUSES={"To review":"#64748b","Check first":"#d97706","Applied":"#2563eb","Interview":"#7c3aed","Skipped":"#a8a29e"};
+const STATUSES={"To review":"#10b981","Check first":"#e08a12","Applied":"#2f9be8","Interview":"#5b37e0","Skipped":"#6f7388"};
 const OPEN=["To review","Check first"], KEY="jobTracker.v1";
 /* Choosing "Rejected" removes the card. A hidden record stays so the daily search does not add the job again. */
 const GONE="Rejected";
@@ -519,8 +532,8 @@ function renderView(){
   if(view==="board"){
     $("#view").innerHTML='<div class="board">'+Object.entries(STATUSES).map(([s,c])=>{
       const col=list.filter(j=>j.status===s).sort((a,b)=>(+b.match||0)-(+a.match||0));
-      return `<div class="col" data-status="${s}"><h3><span><i class="dot" style="background:${c}"></i>${s}</span><span class="muted">${col.length}</span></h3>`+
-      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${isNew(j)?'<span class="pill new">New</span> ':""}${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+"</div>";
+      return `<div class="col" data-status="${s}"><h3 style="background:${c}"><span>${s}</span><b>${col.length}</b></h3>`+
+      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${isNew(j)?'<span class="pill new">New</span> ':""}${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+(col.length?"":'<p class="none">Nothing here</p>')+"</div>";
     }).join("")+"</div>";
   }else{
     const rows=[...list].sort((a,b)=>{const x=a[sort.k],y=b[sort.k];return (sort.k==="match"?(+x||0)-(+y||0):String(x).localeCompare(String(y)))*sort.dir});
