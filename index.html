@@ -334,6 +334,19 @@ header h1{font-size:19px;color:var(--accent)}
 h2,.panels h2,.col h3{font-size:12.5px;letter-spacing:.09em}
 .kpi span{text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.14em}
 .side nav a,.side .actions>*{text-transform:uppercase;font-size:11.5px;font-weight:700;letter-spacing:.11em}
+/* Rows: separate rounded strips, no divider lines. */
+.list div{border:0;background:var(--job);border-radius:9px;padding:3px 4px 3px 8px;margin-bottom:3px;align-items:center}
+.list div:last-child{margin-bottom:0}
+.list div:hover{background:var(--chip)}
+table{border-collapse:separate;border-spacing:0 6px}
+th,td{border:0}
+th{padding:4px 10px;white-space:nowrap;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.11em}
+td{background:var(--job);vertical-align:middle;padding:10px}
+td:first-child{border-radius:12px 0 0 12px}
+td:last-child{border-radius:0 12px 12px 0}
+tbody tr:hover td{background:var(--chip)}
+td:nth-child(6){white-space:nowrap}
+td select{background-color:var(--card)}
 </style>
 </head>
 <body>
