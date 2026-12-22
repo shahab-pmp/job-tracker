@@ -61,7 +61,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .col{background:var(--col)}
 .job{border:0;background:var(--job);padding:8px 9px;margin-bottom:7px;font-size:13px;line-height:1.35}
 .pill{border:0;background:var(--chip);margin:4px 4px 0 0;font-size:11px}
-.job select{border:0;background:var(--chip);margin-top:6px;padding:3px 6px}
+.job select{border:0;background-color:var(--chip);margin-top:6px;padding:3px 6px}
 .list div>span:last-child{white-space:nowrap}
 /* Desktop: each page is exactly one screen tall. Long lists scroll inside their own box. */
 @media (min-width:1000px) and (min-height:450px){
@@ -95,6 +95,16 @@ dialog::-webkit-scrollbar{display:none}
   .form textarea{resize:none}
 }
 #undo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:8px 12px;background:var(--chip);box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:5;max-width:92vw}
+/* Styled dropdowns: the native <select> keeps the value, this replaces only its pop-up list. */
+select{appearance:none;cursor:pointer;padding-right:28px!important;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.menu{position:fixed;z-index:20;background:var(--job);border-radius:10px;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.2);overflow-y:auto;scrollbar-width:none;animation:drop .12s ease-out}
+.menu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;border-radius:7px;padding:7px 10px;text-align:left;white-space:nowrap;font-size:13px}
+.menu button:hover,.menu button:focus-visible{background:var(--chip);outline:none}
+.menu button[aria-selected=true]{font-weight:600}
+.menu button[aria-selected=true]::after{content:"\2713";margin-left:auto;padding-left:14px;color:var(--accent)}
+.menu i{width:8px;height:8px;border-radius:50%;flex:none}
+.menu .danger{color:#f04438}
+@keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -378,6 +388,49 @@ function page(){
 }
 addEventListener("hashchange",page);
 page();
+let menu=null,menuFor=null;
+function closeMenu(focus){if(!menu)return;menu.remove();menu=null;menuFor.removeAttribute("aria-expanded");if(focus)menuFor.focus();menuFor=null}
+function openMenu(sel){
+  closeMenu();
+  menuFor=sel;sel.setAttribute("aria-expanded","true");
+  menu=document.createElement("div");menu.className="menu";menu.setAttribute("role","listbox");
+  for(const o of sel.options){
+    const b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",o.selected);
+    const color=o.value===GONE?"#f04438":STATUSES[o.value];
+    if(color){const dot=document.createElement("i");dot.style.background=color;b.append(dot)}
+    b.append(o.text);if(o.value===GONE)b.className="danger";
+    b.onclick=()=>{const v=o.value,target=menuFor,changed=target.value!==v;closeMenu(true);if(changed){target.value=v;target.dispatchEvent(new Event("change",{bubbles:true}))}};
+    menu.append(b);
+  }
+  (sel.closest("dialog")||document.body).append(menu);
+  const r=sel.getBoundingClientRect();
+  menu.style.minWidth=r.width+"px";
+  const h=menu.offsetHeight,below=innerHeight-r.bottom-8,above=r.top-8;
+  const up=h>below&&above>below,room=up?above:below;
+  menu.style.maxHeight=room+"px";
+  menu.style.top=(up?r.top-Math.min(h,room)-4:r.bottom+4)+"px";
+  menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+"px";
+  (menu.querySelector("[aria-selected=true]")||menu.firstChild).focus({preventScroll:true});
+}
+/* Phones keep their own picker, which is easier to use by touch. */
+if(matchMedia("(pointer:fine)").matches){
+  addEventListener("mousedown",e=>{
+    if(menu&&menu.contains(e.target))return;
+    const sel=e.target.closest("select"),same=sel&&sel===menuFor;
+    closeMenu();
+    if(sel){e.preventDefault();if(!same){sel.focus();openMenu(sel)}}
+  },true);
+  addEventListener("keydown",e=>{
+    if(menu){
+      const items=[...menu.children],i=items.indexOf(document.activeElement);
+      if(e.key==="Escape"){e.preventDefault();closeMenu(true)}
+      else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();items[(i+(e.key==="ArrowDown"?1:-1)+items.length)%items.length].focus()}
+      else if(e.key==="Tab")closeMenu(true);
+    }else if(e.target.matches("select")&&["Enter"," ","ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();openMenu(e.target)}
+  },true);
+  addEventListener("scroll",e=>{if(menu&&!menu.contains(e.target))closeMenu()},true);
+  addEventListener("resize",()=>closeMenu());
+}
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 render();
 </script>
