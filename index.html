@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Job Tracker</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237c6cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234338ca%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2020v-4a4%204%200%200%201%204-4h8a4%204%200%200%201%204%204v4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2220%22%20width%3D%2244%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M22%2036l7%207%2014-15%22%20fill%3D%22none%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235b2bd1%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23351283%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2020v-4a4%204%200%200%201%204-4h8a4%204%200%200%201%204%204v4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2220%22%20width%3D%2244%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M22%2036l7%207%2014-15%22%20fill%3D%22none%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#161a22;--muted:#667085;--line:#e4e7ec;--accent:#4f46e5;--shadow:0 1px 3px rgba(16,24,40,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--text:#eceef2;--muted:#98a2b3;--line:#2a2f3a;--accent:#8b83ff;--shadow:none}}
 *{box-sizing:border-box}
 /* Hide the page scrollbar. Mouse wheel, touchpad and keys still scroll. */
 html{scrollbar-width:none}
@@ -56,7 +55,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media(max-width:600px){.form{grid-template-columns:1fr}.wrap{padding:12px}}
 /* No outlines on cards: they stand out by background shade instead. */
 :root{--job:#fff;--col:#e9ebf0;--chip:#f0f1f5}
-@media (prefers-color-scheme:dark){:root{--job:#232834;--col:#171a21;--chip:#2e3442}}
 [hidden]{display:none!important}
 .card{border:0}
 .col{background:var(--col)}
@@ -112,19 +110,96 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 .brand{display:flex;gap:10px;align-items:center}
 .logo{width:40px;height:40px;flex:none}
+/* Look: purple side menu, light page, white panels, coloured summary cards. */
+:root{--bg:#f4f4f8;--card:#fff;--text:#1d1b2e;--muted:#77748c;--line:#e7e6ef;--accent:#40189d;--shadow:0 4px 18px rgba(32,20,80,.06);--job:#fff;--col:#e9e8f1;--chip:#f2f0fa;color-scheme:light}
+body{display:flex;min-height:100dvh}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side{width:196px;flex:none;background:#40189d;color:#fff;display:flex;flex-direction:column;gap:18px;padding:16px 0}
+.side .brand{padding:0 16px;font-size:17px;white-space:nowrap}
+.side .logo{width:36px;height:36px}
+.side nav{display:flex;flex-direction:column;gap:6px}
+.side nav a{display:flex;gap:12px;align-items:center;margin-right:14px;padding:11px 18px;border-radius:0 24px 24px 0;color:#d9d1f5}
+.side nav a:hover{background:rgba(255,255,255,.1)}
+.side nav a.on{background:#fff;color:#40189d;border:0;font-weight:700}
+.side .actions{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding:0 12px}
+.side .actions>*{display:flex;gap:12px;align-items:center;border:0;background:none;color:#d9d1f5;border-radius:20px;padding:8px 12px;text-align:left}
+.side .actions>*:hover{background:rgba(255,255,255,.1);color:#fff}
+.side #add{background:#fff;color:#40189d;font-weight:700;justify-content:center;margin-bottom:6px}
+.side #add:hover{background:#efeaff;color:#40189d}
+.side :focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.wrap{flex:1;min-width:0;max-width:none}
+header{flex-wrap:wrap;justify-content:flex-start;gap:16px}
+header h1{font-size:20px;min-width:130px}
+#q{flex:1;max-width:420px;border:0;border-radius:24px;background-color:#e9e8f1;padding:8px 18px}
+#today{margin-left:auto;white-space:nowrap}
+.card{border:0;border-radius:16px}
+.kpi{display:flex;gap:12px;align-items:center;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi>div{min-width:0}
+.kpi span{display:block;font-size:13px;font-weight:600}
+.kpi b{display:block;font-size:28px;line-height:1.15}
+.kpi small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .tile{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:rgba(255,255,255,.2)}
+.kpi .tile .ico{width:24px;height:24px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.a-chart{grid-column:1/-1;display:flex;flex-direction:column;min-height:220px}
+.chead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.key{font-size:12px;color:var(--muted)}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 0 14px}
+#chart{flex:1;min-height:0;position:relative}
+#chart svg{position:absolute;inset:0}
+#chart text{font-size:10px;fill:var(--muted)}
+#chart circle{opacity:0}
+#chart .hit:hover circle{opacity:1}
+.ringrow{display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:12px}
+.ringrow b{font-size:13px}
+.ring{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center}
+.ring span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;font-weight:700}
+.col{border-radius:14px}
+.job{border-radius:12px;box-shadow:var(--shadow)}
+.job select{border-radius:8px}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#vBoard,#vTable,#day,#src,#min{border:0;background-color:#fff;border-radius:20px}
+#vBoard.on,#vTable.on{background-color:var(--accent)}
+#day,#src,#min{flex:1;max-width:220px}
+.menu{box-shadow:0 12px 32px rgba(32,20,80,.18),0 2px 6px rgba(32,20,80,.1)}
+#undo{box-shadow:0 8px 24px rgba(32,20,80,.2)}
+@media (min-width:1000px) and (min-height:450px){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi{padding:10px 14px}
+  .kpi b{font-size:24px}
+  .panels{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
+  .a-chart{grid-column:2/-1;min-height:0;overflow:hidden!important}
+  .a-rings .ring{width:46px;height:46px}
+  .a-rings .ring span{width:34px;height:34px;font-size:11px}
+  .a-rings .ringrow{margin-bottom:5px;line-height:1.25}
+}
+@media (max-width:999px),(max-height:449px){
+  body{flex-direction:column}
+  .side{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}
+  .side .brand{padding:0}
+  .side nav{flex-direction:row}
+  .side nav a{margin:0;border-radius:20px;padding:7px 14px}
+  .side .actions{margin:0 0 0 auto;flex-direction:row;flex-wrap:wrap;padding:0}
+  .side #add{margin:0}
+}
 </style>
 </head>
 <body>
+<aside class="side">
+  <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#fff"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#40189d" stroke-width="5"/><rect x="10" y="20" width="44" height="32" rx="7" fill="#40189d"/><path d="M22 36l7 7 14-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Job Tracker</b></div>
+  <nav aria-label="Pages"><a href="#overview" id="navOverview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Dashboard</a><a href="#board" id="navBoard"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z"/></svg>Jobs board</a></nav>
+  <div class="actions">
+    <button id="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add job</button>
+    <label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Import<input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
+    <button id="backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Backup</button>
+    <button id="csv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Export CSV</button>
+  </div>
+</aside>
 <div class="wrap">
 <header>
-  <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#fff" stroke-width="5"/><rect x="10" y="20" width="44" height="32" rx="7" fill="#fff"/><path d="M22 36l7 7 14-15" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Job Tracker</h1><div class="sub" id="today"></div></div></div>
-  <nav class="row" aria-label="Pages"><a class="btn" href="#overview" id="navOverview">Overview</a><a class="btn" href="#board" id="navBoard">Jobs board</a></nav>
-  <div class="row">
-    <button class="primary" id="add">+ Add job</button>
-    <label class="btn">Import<input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
-    <button id="backup">Backup</button>
-    <button id="csv">Export CSV</button>
-  </div>
+  <h1 id="pageTitle">Dashboard</h1>
+  <input id="q" type="search" placeholder="Search role, company, notes" aria-label="Search jobs">
+  <div class="sub" id="today"></div>
 </header>
 
 <div class="card" id="empty" hidden>
@@ -136,6 +211,8 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
   <div id="pageOverview">
   <section class="kpis" id="kpis"></section>
   <section class="panels">
+    <div class="card a-rings"><h2>Progress</h2><div id="rings"></div></div>
+    <div class="card a-chart"><div class="chead"><h2>Activity, last 14 days</h2><span class="key"><i style="background:#3a16c9"></i>Jobs added<i style="background:#12b77f"></i>Applications</span></div><div id="chart"></div></div>
     <div class="card"><h2>Pipeline</h2><div id="pipeline"></div></div>
     <div class="card"><h2>Best matches to apply</h2><div class="list" id="best"></div></div>
     <div class="card"><h2>Follow-ups</h2><div class="list" id="follow"></div></div>
@@ -145,7 +222,6 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
   <div id="pageBoard">
   <div class="row" style="margin-bottom:12px">
     <button id="vBoard">Board</button><button id="vTable">Table</button>
-    <input id="q" type="search" placeholder="Search role, company, notes" style="flex:1;min-width:180px">
     <select id="day" aria-label="Day added"></select>
     <select id="src"></select>
     <select id="min"><option value="0">Any match</option><option value="50">50%+</option><option value="70">70%+</option><option value="85">85%+</option></select>
@@ -309,8 +385,18 @@ function render(){
   const n=s=>all.filter(j=>j.status===s).length, today=iso(new Date());
   const sent=n("Applied")+n("Interview");
   const heard=n("Interview");
-  $("#kpis").innerHTML=[["Added today",all.filter(isNew).length],["Total jobs",all.length],["Waiting to apply",n("To review")+n("Check first")],["Applications sent",sent],["Interviews",n("Interview")],["Interview rate",sent?Math.round(heard/sent*100)+"%":"n/a"]]
-    .map(([l,v])=>`<div class="card kpi"><span class="muted">${l}</span><b>${v}</b></div>`).join("");
+  const waiting=n("To review")+n("Check first"), strong=all.filter(j=>+j.match>=70).length;
+  const due0=all.filter(j=>j.follow&&j.follow<=today&&["Applied","Interview"].includes(j.status)).length;
+  const rate=sent?Math.round(heard/sent*100):0;
+  $("#kpis").innerHTML=[
+    ["Interviews",n("Interview"),sent?rate+"% of applications":"No applications yet","#4527d9",'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>'],
+    ["Applications sent",sent,due0+(due0===1?" follow-up due":" follow-ups due"),"#2f9be8",'<path d="M4 8h16v11H4zM9 8V5h6v3"/>'],
+    ["Total jobs",all.length,all.filter(isNew).length+" added today","#10b981",'<path d="M9 4h6v4H9zM4 8h16v12H4zM4 13h16"/>'],
+    ["Waiting to apply",waiting,strong+" matches of 70% or more","#79bd3a",'<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>']]
+    .map(([l,v,sub,c,d])=>`<div class="kpi" style="background:${c}"><span class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span><div><span>${l}</span><b>${v}</b><small>${sub}</small></div></div>`).join("");
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  $("#rings").innerHTML=[["Applied",pct(sent,all.length),"#f98a1c",`${sent} of ${all.length} jobs`],["Strong match",pct(strong,all.length),"#2fa84f",`${strong} at 70% or more`],["Interviews",rate,"#1aa7a1",`${heard} of ${sent} applications`]]
+    .map(([l,v,c,sub])=>`<div class="ringrow"><div class="ring" style="background:conic-gradient(${c} ${v}%,#ecebf3 0)"><span>${v}%</span></div><div><b>${l}</b><br><span class="muted">${sub}</span></div></div>`).join("");
   const max=Math.max(1,...Object.keys(STATUSES).map(n));
   $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,c)).join("");
   const item=(j,right)=>`<div data-id="${esc(j.id)}"><span><b>${esc(j.role)}</b><br><span class="muted">${esc(j.company)}</span></span><span>${right}</span></div>`;
@@ -326,7 +412,25 @@ function render(){
   $("#day").value=[...$("#day").options].some(o=>o.value===day)?day:"";
   const cur=$("#src").value;
   $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(all.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
-  renderView();
+  renderView();drawChart();
+}
+
+/* Activity chart: real dates only. Jobs by the day they were added, applications by their "applied on" date. */
+function drawChart(){
+  const box=$("#chart"),W=box.clientWidth,H=box.clientHeight;
+  if(!W||H<60)return;
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d});
+  const all=live(),added=days.map(d=>all.filter(j=>j.added===iso(d)).length),applied=days.map(d=>all.filter(j=>j.applied===iso(d)).length);
+  const top=Math.max(4,Math.ceil(Math.max(...added,...applied)/4)*4);
+  const L=26,R=8,T=8,B=20,x=i=>L+i*(W-L-R)/13,y=v=>T+(1-v/top)*(H-T-B);
+  const path=a=>a.map((v,i)=>i?`C${(x(i-1)+x(i))/2} ${y(a[i-1])} ${(x(i-1)+x(i))/2} ${y(v)} ${x(i)} ${y(v)}`:`M${x(0)} ${y(v)}`).join("");
+  const label=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  const step=W<520?3:W<760?2:1;
+  box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Jobs added and applications per day">`+
+    [0,1,2,3,4].map(k=>`<line x1="${L}" x2="${W-R}" y1="${y(top*k/4)}" y2="${y(top*k/4)}" stroke="#eeedf4"/><text x="0" y="${y(top*k/4)+3}">${top*k/4}</text>`).join("")+
+    days.map((d,i)=>(13-i)%step?"":`<text x="${x(i)}" y="${H-4}" text-anchor="${i===13?"end":"middle"}">${label(d)}</text>`).join("")+
+    [[added,"#3a16c9"],[applied,"#12b77f"]].map(([a,c])=>`<path d="${path(a)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")+
+    days.map((d,i)=>`<g class="hit"><rect x="${x(i)-(W-L-R)/26}" y="0" width="${(W-L-R)/13}" height="${H-B}" fill="transparent"/><title>${label(d)}: ${added[i]} added, ${applied[i]} applications</title><circle cx="${x(i)}" cy="${y(added[i])}" r="4" fill="#3a16c9"/><circle cx="${x(i)}" cy="${y(applied[i])}" r="4" fill="#12b77f"/></g>`).join("")+"</svg>";
 }
 
 const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")+`<option value="${GONE}">${GONE} (remove)</option>`;
@@ -369,7 +473,8 @@ $("#del").onclick=()=>{if(confirm("Delete this job?")){jobs=jobs.filter(j=>j!==e
 $("#add").onclick=()=>edit(null);
 $("#vBoard").onclick=()=>{view="board";renderView()};
 $("#vTable").onclick=()=>{view="table";renderView()};
-$("#q").oninput=$("#day").onchange=$("#src").onchange=$("#min").onchange=renderView;
+$("#q").oninput=()=>{if(location.hash!=="#board")location.hash="#board";renderView()};
+$("#day").onchange=$("#src").onchange=$("#min").onchange=renderView;
 
 $("#main").addEventListener("change",e=>{const el=e.target.closest("[data-id]");if(el&&e.target.matches("#view select"))setStatus(el.dataset.id,e.target.value)});
 $("#main").addEventListener("click",e=>{
@@ -390,10 +495,13 @@ function page(){
   const board=location.hash==="#board";
   $("#pageBoard").hidden=!board;$("#pageOverview").hidden=board;
   for(const [el,on] of [[$("#navBoard"),board],[$("#navOverview"),!board]]){el.classList.toggle("on",on);on?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current")}
-  document.title="Job Tracker · "+(board?"Jobs board":"Overview");
+  document.title="Job Tracker · "+(board?"Jobs board":"Dashboard");
+  $("#pageTitle").textContent=board?"Jobs board":"Dashboard";
+  if(!board)drawChart();
   scrollTo(0,0);
 }
 addEventListener("hashchange",page);
+addEventListener("resize",()=>drawChart());
 page();
 let menu=null,menuFor=null;
 function closeMenu(focus){if(!menu)return;menu.remove();menu=null;menuFor.removeAttribute("aria-expanded");if(focus)menuFor.focus();menuFor=null}
@@ -447,7 +555,7 @@ if(matchMedia("(pointer:fine)").matches){
   addEventListener("resize",()=>closeMenu());
 }
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-render();
+render();drawChart();
 </script>
 </body>
 </html>
