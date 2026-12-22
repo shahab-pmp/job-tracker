@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Job Tracker</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#161a22;--muted:#667085;--line:#e4e7ec;--accent:#4f46e5;--shadow:0 1px 3px rgba(16,24,40,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--text:#eceef2;--muted:#98a2b3;--line:#2a2f3a;--accent:#8b83ff;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1500px;margin:0 auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:22px;margin:0}h2{font-size:14px;margin:0 0 12px}
+.sub,.muted{color:var(--muted)}
+button,.btn,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button,.btn{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.kpi b{display:block;font-size:28px;line-height:1.2}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.bar{display:grid;grid-template-columns:100px 1fr 30px;gap:8px;align-items:center;margin:7px 0}
+.track{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:6px}
+.list div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:12px;padding:10px;min-height:220px}
+.col.over{outline:2px dashed var(--accent)}
+.col h3{margin:2px 4px 10px;font-size:13px;display:flex;justify-content:space-between}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);cursor:grab}
+.job strong{display:block}
+.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:12px;border:1px solid var(--line);margin:6px 4px 0 0}
+.job select{width:100%;margin-top:8px;padding:4px 8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{cursor:pointer;color:var(--muted);font-weight:600}
+a{color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);width:min(560px,94vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.form .full{grid-column:1/-1}
+.form input,.form select,.form textarea{color:var(--text);font-size:14px;width:100%}
+#empty{text-align:center;padding:50px 20px}
+@media(max-width:600px){.form{grid-template-columns:1fr}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Job Tracker</h1><div class="sub" id="today"></div></div>
+  <div class="row">
+    <button class="primary" id="add">+ Add job</button>
+    <label class="btn">Import<input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
+    <button id="backup">Backup</button>
+    <button id="csv">Export CSV</button>
+  </div>
+</header>
+
+<div class="card" id="empty" hidden>
+  <h2>No jobs yet</h2>
+  <p class="muted">Import your data file (jobs-data.json), a spreadsheet (.xlsx or .csv), or add a job by hand.<br>Everything stays in this browser. Nothing is uploaded.</p>
+</div>
+
+<main id="main">
+  <section class="kpis" id="kpis"></section>
+  <section class="panels">
+    <div class="card"><h2>Pipeline</h2><div id="pipeline"></div></div>
+    <div class="card"><h2>Best matches to apply</h2><div class="list" id="best"></div></div>
+    <div class="card"><h2>Follow-ups</h2><div class="list" id="follow"></div></div>
+    <div class="card"><h2>By source</h2><div id="sources"></div></div>
+  </section>
+  <div class="row" style="margin-bottom:12px">
+    <button id="vBoard">Board</button><button id="vTable">Table</button>
+    <input id="q" type="search" placeholder="Search role, company, notes" style="flex:1;min-width:180px">
+    <select id="src"></select>
+    <select id="min"><option value="0">Any match</option><option value="50">50%+</option><option value="70">70%+</option><option value="85">85%+</option></select>
+  </div>
+  <div id="view"></div>
+</main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 id="dlgTitle">Job</h2>
+    <div class="form">
+      <label>Role<input name="role" required></label>
+      <label>Company<input name="company" required></label>
+      <label>Status<select name="status"></select></label>
+      <label>Match %<input name="match" type="number" min="0" max="100"></label>
+      <label>Source<input name="source"></label>
+      <label>Posted<input name="posted" type="date"></label>
+      <label>Applied on<input name="applied" type="date"></label>
+      <label>Follow up on<input name="follow" type="date"></label>
+      <label class="full">Link<input name="link" type="url"></label>
+      <label class="full">Gap or risk<textarea name="gap" rows="2"></textarea></label>
+      <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <button type="button" id="del">Delete</button>
+      <span class="row"><a id="open" target="_blank" rel="noopener noreferrer">Open posting</a>
+      <button type="button" id="cancel">Cancel</button><button class="primary" value="save">Save</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const STATUSES={"To review":"#64748b","Check first":"#d97706","Applied":"#2563eb","Interview":"#7c3aed","Offer":"#16a34a","Rejected":"#dc2626","Skipped":"#a8a29e"};
+const OPEN=["To review","Check first"], KEY="jobTracker.v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https?:\/\//i.test(u||"")?u:"";
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let jobs=[], view="board", sort={k:"match",dir:-1}, editing=null;
+try{jobs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){alert("This browser could not save. Use Backup to keep a copy.")}}
+function clean(j){
+  const m=parseFloat(String(j.match??"").replace("%",""));
+  return {id:j.id||uid(),role:String(j.role||"").trim(),company:String(j.company||"").trim(),
+    status:Object.hasOwn(STATUSES,j.status)?j.status:"To review",
+    match:Number.isFinite(m)?Math.round(m>0&&m<=1?m*100:m):"",
+    source:j.source||"",posted:j.posted||"",applied:j.applied||"",follow:j.follow||"",
+    link:safe(j.link),gap:j.gap||"",notes:j.notes||""};
+}
+const same=(a,b)=>(a.link&&a.link===b.link)||(a.company+"|"+a.role).toLowerCase()===(b.company+"|"+b.role).toLowerCase();
+
+/* Import keeps your own status and notes. A newer stage replaces only "To review" or "Check first". */
+function merge(list){
+  let added=0,updated=0;
+  for(const raw of list){
+    const n=clean(raw); if(!n.role||!n.company) continue;
+    const old=jobs.find(j=>same(j,n));
+    if(!old){jobs.push({...n,id:uid()});added++;continue}
+    let changed=false;
+    if(OPEN.includes(old.status)&&!OPEN.includes(n.status)){old.status=n.status;changed=true}
+    for(const k of ["match","source","posted","applied","follow","link","gap","notes"])
+      if((old[k]===""||old[k]==null)&&n[k]!==""){old[k]=n[k];changed=true}
+    if(changed)updated++;
+  }
+  save();render();alert(`Imported: ${added} new, ${updated} updated.`);
+}
+
+function fromSheet(wb){
+  const out=[];
+  for(const name of wb.SheetNames){
+    const ws=wb.Sheets[name]; if(!ws["!ref"]) continue;
+    const range=XLSX.utils.decode_range(ws["!ref"]);
+    const cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];
+    let head=-1,cols={};
+    for(let r=range.s.r;r<=Math.min(range.e.r,range.s.r+5)&&head<0;r++){
+      const found={};
+      for(let c=range.s.c;c<=range.e.c;c++){const v=String(cell(r,c)?.v??"").trim().toLowerCase();if(v)found[v]=c}
+      if("role" in found&&"company" in found){head=r;cols=found}
+    }
+    if(head<0) continue;
+    for(let r=head+1;r<=range.e.r;r++){
+      const get=k=>k in cols?cell(r,cols[k]):undefined;
+      const text=k=>{const x=get(k);return x?String(x.v??"").trim():""};
+      const date=k=>{const x=get(k);if(!x)return"";if(typeof x.v==="number"){const d=XLSX.SSF.parse_date_code(x.v);return d?`${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`:""}const d=new Date(x.v);return isNaN(d)?"":iso(d)};
+      const l=get("link");
+      let link=l?.l?.Target||"";
+      if(!link&&l?.f){const m=l.f.match(/HYPERLINK\("([^"]+)"/i);if(m)link=m[1]}
+      if(!link&&l){const m=String(l.v).match(/https?:\/\/[^\s)]+/);if(m)link=m[0]}
+      out.push({role:text("role"),company:text("company"),match:text("match"),status:text("status"),posted:date("posted"),source:text("source"),gap:text("gap or risk"),link});
+    }
+  }
+  return out;
+}
+
+$("#file").onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{
+    if(f.name.toLowerCase().endsWith(".json")){const d=JSON.parse(await f.text());merge(Array.isArray(d)?d:d.jobs)}
+    else{
+      if(!window.XLSX) throw new Error("Spreadsheet reader did not load. Check your connection.");
+      const wb=f.name.toLowerCase().endsWith(".csv")?XLSX.read(await f.text(),{type:"string",raw:true}):XLSX.read(await f.arrayBuffer());
+      merge(fromSheet(wb));
+    }
+  }catch(err){alert("Could not import: "+err.message)}
+  e.target.value="";
+};
+
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$("#backup").onclick=()=>download(`jobs-backup-${iso(new Date())}.json`,JSON.stringify({jobs},null,1),"application/json");
+$("#csv").onclick=()=>{
+  const k=["role","company","status","match","source","posted","applied","follow","link","gap","notes"];
+  const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+  download("jobs.csv",[k.join(","),...jobs.map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
+};
+
+function setStatus(id,s){
+  const j=jobs.find(x=>x.id===id); if(!j||j.status===s)return;
+  j.status=s;
+  if(s==="Applied"){
+    if(!j.applied)j.applied=iso(new Date());
+    if(!j.follow){const d=new Date();d.setDate(d.getDate()+7);j.follow=iso(d)}
+  }
+  save();render();
+}
+
+const bar=(label,n,max,color)=>`<div class="bar"><span>${esc(label)}</span><div class="track"><div class="fill" style="width:${max?n/max*100:0}%;background:${color}"></div></div><b>${n}</b></div>`;
+const mt=j=>j.match===""?"":`${j.match}%`;
+
+function filtered(){
+  const q=$("#q").value.toLowerCase(),s=$("#src").value,m=+$("#min").value;
+  return jobs.filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m));
+}
+
+function render(){
+  $("#empty").hidden=jobs.length>0; $("#main").hidden=!jobs.length;
+  const n=s=>jobs.filter(j=>j.status===s).length, today=iso(new Date());
+  const sent=jobs.filter(j=>["Applied","Interview","Offer","Rejected"].includes(j.status)).length;
+  const heard=n("Interview")+n("Offer");
+  $("#kpis").innerHTML=[["Total jobs",jobs.length],["Waiting to apply",n("To review")+n("Check first")],["Applications sent",sent],["Interviews",n("Interview")],["Offers",n("Offer")],["Interview rate",sent?Math.round(heard/sent*100)+"%":"n/a"]]
+    .map(([l,v])=>`<div class="card kpi"><span class="muted">${l}</span><b>${v}</b></div>`).join("");
+  const max=Math.max(1,...Object.keys(STATUSES).map(n));
+  $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,c)).join("");
+  const item=(j,right)=>`<div data-id="${esc(j.id)}"><span><b>${esc(j.role)}</b><br><span class="muted">${esc(j.company)}</span></span><span>${right}</span></div>`;
+  const best=jobs.filter(j=>OPEN.includes(j.status)).sort((a,b)=>(+b.match||0)-(+a.match||0)).slice(0,5);
+  $("#best").innerHTML=best.map(j=>item(j,mt(j))).join("")||'<p class="muted">Nothing waiting.</p>';
+  const due=jobs.filter(j=>j.follow&&["Applied","Interview"].includes(j.status)).sort((a,b)=>a.follow.localeCompare(b.follow)).slice(0,5);
+  $("#follow").innerHTML=due.map(j=>item(j,j.follow<=today?`<b style="color:#dc2626">Due ${esc(j.follow)}</b>`:esc(j.follow))).join("")||'<p class="muted">No follow-ups set.</p>';
+  const by={};jobs.forEach(j=>{const k=j.source||"Other";by[k]=(by[k]||0)+1});
+  const smax=Math.max(1,...Object.values(by));
+  $("#sources").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v,smax,"var(--accent)")).join("");
+  const cur=$("#src").value;
+  $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(jobs.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+  renderView();
+}
+
+const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("");
+const link=j=>j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:"";
+
+function renderView(){
+  $("#vBoard").classList.toggle("on",view==="board");$("#vTable").classList.toggle("on",view==="table");
+  const list=filtered();
+  if(view==="board"){
+    $("#view").innerHTML='<div class="board">'+Object.entries(STATUSES).map(([s,c])=>{
+      const col=list.filter(j=>j.status===s).sort((a,b)=>(+b.match||0)-(+a.match||0));
+      return `<div class="col" data-status="${s}"><h3><span><i class="dot" style="background:${c}"></i>${s}</span><span class="muted">${col.length}</span></h3>`+
+      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+"</div>";
+    }).join("")+"</div>";
+  }else{
+    const rows=[...list].sort((a,b)=>{const x=a[sort.k],y=b[sort.k];return (sort.k==="match"?(+x||0)-(+y||0):String(x).localeCompare(String(y)))*sort.dir});
+    $("#view").innerHTML='<div class="card" style="overflow-x:auto"><table><thead><tr>'+[["role","Role"],["company","Company"],["match","Match"],["status","Status"],["posted","Posted"],["source","Source"],["gap","Gap or risk"]].map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("")+"<th>Link</th></tr></thead><tbody>"+
+      rows.map(j=>`<tr data-id="${esc(j.id)}"><td><a href="#" class="edit">${esc(j.role)}</a></td><td>${esc(j.company)}</td><td>${mt(j)}</td><td><select aria-label="Status">${options(j.status)}</select></td><td>${esc(j.posted)}</td><td>${esc(j.source)}</td><td class="muted">${esc(j.gap)}</td><td>${link(j)}</td></tr>`).join("")+"</tbody></table></div>";
+  }
+}
+
+function edit(id){
+  editing=jobs.find(j=>j.id===id)||null;
+  const f=$("#form"),j=editing||clean({});
+  f.status.innerHTML=options(j.status);
+  for(const k of ["role","company","match","source","posted","applied","follow","link","gap","notes"]) f.elements[k].value=j[k]??"";
+  $("#dlgTitle").textContent=editing?"Edit job":"Add job";
+  $("#del").hidden=!editing; $("#open").hidden=!j.link; if(j.link)$("#open").href=j.link;
+  $("#dlg").showModal();
+}
+$("#form").onsubmit=()=>{
+  const data=clean({...Object.fromEntries(new FormData($("#form"))),id:editing?.id});
+  if(editing)Object.assign(editing,data);else jobs.push(data);
+  save();setTimeout(render);
+};
+$("#cancel").onclick=()=>$("#dlg").close();
+$("#del").onclick=()=>{if(confirm("Delete this job?")){jobs=jobs.filter(j=>j!==editing);save();$("#dlg").close();render()}};
+$("#add").onclick=()=>edit(null);
+$("#vBoard").onclick=()=>{view="board";renderView()};
+$("#vTable").onclick=()=>{view="table";renderView()};
+$("#q").oninput=$("#src").onchange=$("#min").onchange=renderView;
+
+$("#main").addEventListener("change",e=>{const el=e.target.closest("[data-id]");if(el&&e.target.matches("#view select"))setStatus(el.dataset.id,e.target.value)});
+$("#main").addEventListener("click",e=>{
+  const th=e.target.closest("th[data-k]");
+  if(th){sort={k:th.dataset.k,dir:sort.k===th.dataset.k?-sort.dir:1};return renderView()}
+  if(e.target.matches("a.edit")){e.preventDefault();return edit(e.target.closest("[data-id]").dataset.id)}
+  if(e.target.closest("a,select,tr"))return;
+  const el=e.target.closest("[data-id]");if(el)edit(el.dataset.id);
+});
+let dragged=null;
+$("#view").addEventListener("dragstart",e=>{const el=e.target.closest(".job");if(el){dragged=el.dataset.id;e.dataTransfer.setData("text/plain",dragged)}});
+$("#view").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();c.classList.add("over")}});
+$("#view").addEventListener("dragleave",e=>e.target.closest(".col")?.classList.remove("over"));
+$("#view").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();c.classList.remove("over");setStatus(dragged,c.dataset.status)}});
+
+$("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+render();
+</script>
+</body>
+</html>
