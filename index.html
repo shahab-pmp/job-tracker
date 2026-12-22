@@ -107,21 +107,21 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 .brand{display:flex;gap:10px;align-items:center}
 .logo{width:40px;height:40px;flex:none}
 /* Look: purple side menu, light page, white panels, coloured summary cards. */
-:root{--bg:#f4f4f8;--card:#fff;--text:#1d1b2e;--muted:#77748c;--line:#e7e6ef;--accent:#0d2f5c;--shadow:0 4px 18px rgba(32,20,80,.06);--job:#fff;--col:#e9e8f1;--chip:#f2f0fa;color-scheme:light}
+:root{--bg:#f4f4f8;--card:#fff;--text:#1d1b2e;--muted:#77748c;--line:#e7e6ef;--accent:#093540;--shadow:0 4px 18px rgba(32,20,80,.06);--job:#fff;--col:#e9e8f1;--chip:#f2f0fa;color-scheme:light}
 body{display:flex;min-height:100dvh}
 .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.side{width:196px;flex:none;background:#0d2f5c;color:#fff;display:flex;flex-direction:column;gap:18px;padding:16px 0}
+.side{width:196px;flex:none;background:#093540;color:#fff;display:flex;flex-direction:column;gap:18px;padding:16px 0}
 .side .brand{padding:0 16px;font-size:17px;white-space:nowrap}
 .side .logo{width:36px;height:36px}
 .side nav{display:flex;flex-direction:column;gap:6px}
 .side nav a{display:flex;gap:12px;align-items:center;margin-right:14px;padding:11px 18px;border-radius:0 24px 24px 0;color:#cfe3ea}
 .side nav a:hover{background:rgba(255,255,255,.1)}
-.side nav a.on{background:#fff;color:#0d2f5c;border:0;font-weight:700}
+.side nav a.on{background:#fff;color:#093540;border:0;font-weight:700}
 .side .actions{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding:0 12px}
 .side .actions>*{display:flex;gap:12px;align-items:center;border:0;background:none;color:#cfe3ea;border-radius:20px;padding:8px 12px;text-align:left}
 .side .actions>*:hover{background:rgba(255,255,255,.1);color:#fff}
-.side #add{background:#fff;color:#0d2f5c;font-weight:700;justify-content:center;margin-bottom:6px}
-.side #add:hover{background:#e2f6f7;color:#0d2f5c}
+.side #add{background:#fff;color:#093540;font-weight:700;justify-content:center;margin-bottom:6px}
+.side #add:hover{background:#e2f6f7;color:#093540}
 .side :focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .wrap{flex:1;min-width:0;max-width:none}
 header{flex-wrap:wrap;justify-content:flex-start;gap:16px}
@@ -180,7 +180,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 }
 /* Side panel: the current page is a light tab cut into the purple, and the page has a rounded corner. */
 @media (min-width:1000px) and (min-height:450px){
-  body{background:#0d2f5c}
+  body{background:#093540}
   .wrap{background:var(--bg);border-radius:36px 0 0 0}
   .side{width:208px}
   .side .brand{padding:2px 18px;font-size:18px;font-style:italic;font-weight:700}
@@ -188,7 +188,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .side nav a{position:relative;margin:0 0 0 18px;padding:13px 20px;border-radius:26px 0 0 26px}
   .side nav a:hover:not(.on){background:rgba(255,255,255,.1)}
   .side nav a.on{background:var(--bg);color:#1d1b2e}
-  .side nav a.on .ico{color:#0d2f5c}
+  .side nav a.on .ico{color:#093540}
   .side nav a.on::before,.side nav a.on::after{content:"";position:absolute;right:0;width:26px;height:26px;pointer-events:none}
   .side nav a.on::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent 25.5px,var(--bg) 26px)}
   .side nav a.on::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 25.5px,var(--bg) 26px)}
@@ -322,12 +322,12 @@ h2,.panels h2,.col h3{font-size:13.5px;font-weight:700;letter-spacing:-.005em}
 .side .brand b{font-size:16px;line-height:18px;text-transform:uppercase;letter-spacing:-.01em;padding-right:0}
 .side .brand small{display:block;font-size:7px;line-height:10px;font-weight:700;letter-spacing:.21em;color:#b9d5de}
 /* Brand: colours and lettering taken from the logo. */
-:root{--bg:#081426;--card:#0f2038;--col:#0f2038;--job:#172c49;--chip:#1f3858;--line:#284262;--text:#eaf4f8;--muted:#9fb8cc;--accent:#5fe0e6;--gold:#f2b13f}
-.side{background:#0d2f5c}
-.side #add{background:linear-gradient(135deg,#ffd57a,#eea02c);color:#0d2f5c}
-.side #add:hover{background:#ffd57a;color:#0d2f5c}
-.kpi[style*="f2b13f"],.kpi[style*="242, 177, 63"]{background-image:linear-gradient(135deg,#ffd57a,#eea02c);color:#0d2f5c!important}
-.kpi[style*="f2b13f"] .tile,.kpi[style*="242, 177, 63"] .tile{background:rgba(13,47,92,.14)}
+:root{--bg:#0c1316;--card:#131d21;--col:#131d21;--job:#1b282d;--chip:#25363b;--line:#2c3e44;--text:#e9f2f3;--muted:#9bb0b6;--accent:#5fe0e6;--gold:#f2b13f}
+.side{background:#093540}
+.side #add{background:linear-gradient(135deg,#ffd57a,#eea02c);color:#0a2b33}
+.side #add:hover{background:#ffd57a;color:#0a2b33}
+.kpi[style*="f2b13f"],.kpi[style*="242, 177, 63"]{background-image:linear-gradient(135deg,#ffd57a,#eea02c);color:#0a2b33!important}
+.kpi[style*="f2b13f"] .tile,.kpi[style*="242, 177, 63"] .tile{background:rgba(10,43,51,.14)}
 .kpi[style*="f2b13f"] small,.kpi[style*="242, 177, 63"] small{opacity:1}
 header h1,h2,.panels h2,.col h3{text-transform:uppercase;font-weight:800;letter-spacing:.02em}
 header h1{font-size:19px;color:var(--accent)}
@@ -347,6 +347,8 @@ td:last-child{border-radius:0 12px 12px 0}
 tbody tr:hover td{background:var(--chip)}
 td:nth-child(6){white-space:nowrap}
 td select{background-color:var(--card)}
+@media (min-width:1000px) and (max-width:1150px){.kpi{gap:9px;padding-left:10px;padding-right:8px}.kpi .tile{width:38px;height:38px}.kpi small{font-size:10.5px}.kpi span{letter-spacing:.07em}}
+@media (max-width:700px){.card:has(>table),.card:has(>div>table){overflow-x:auto}main{min-width:0}.wrap{min-width:0;max-width:100vw;overflow-x:hidden}}
 </style>
 </head>
 <body>
@@ -424,7 +426,7 @@ td select{background-color:var(--card)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const STATUSES={"To review":"#1c5d99","Check first":"#12708f","Applied":"#0b7c93","Interview":"#177a69","Skipped":"#4d6178"};
+const STATUSES={"To review":"#14606f","Check first":"#0f6d7c","Applied":"#0b7a86","Interview":"#177a69","Skipped":"#4c6067"};
 const OPEN=["To review","Check first"], KEY="jobTracker.v1";
 /* Choosing "Rejected" removes the card. A hidden record stays so the daily search does not add the job again. */
 const GONE="Rejected";
@@ -557,9 +559,9 @@ function render(){
   const rate=sent?Math.round(heard/sent*100):0;
   $("#kpis").innerHTML=[
     ["Interviews",n("Interview"),sent?rate+"% of applications":"No applications yet","#f2b13f",'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>'],
-    ["Applications sent",sent,due0+(due0===1?" follow-up due":" follow-ups due"),"#0b7c93",'<path d="M4 8h16v11H4zM9 8V5h6v3"/>'],
-    ["Total jobs",all.length,all.filter(isNew).length+" added today","#1c5d99",'<path d="M9 4h6v4H9zM4 8h16v12H4zM4 13h16"/>'],
-    ["Waiting to apply",waiting,strong+" matches of 70% or more","#164a7e",'<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>']]
+    ["Applications sent",sent,due0+(due0===1?" follow-up due":" follow-ups due"),"#0b7a86",'<path d="M4 8h16v11H4zM9 8V5h6v3"/>'],
+    ["Total jobs",all.length,all.filter(isNew).length+" added today","#0f6575",'<path d="M9 4h6v4H9zM4 8h16v12H4zM4 13h16"/>'],
+    ["Waiting to apply",waiting,strong+" matches of 70% or more","#135260",'<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>']]
     .map(([l,v,sub,c,d])=>`<div class="kpi" style="background:${c}"><span class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span><div><span>${l}</span><b>${v}</b><small>${sub}</small></div></div>`).join("");
   const max=Math.max(1,...Object.keys(STATUSES).map(n));
   $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,tint(c))).join("");
