@@ -108,6 +108,13 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 .brand{display:flex;gap:10px;align-items:center}
 .logo{width:40px;height:40px;flex:none}
+#tools{flex:1;min-width:0}
+#q{flex:1;min-width:120px;width:0}
+header button,header select,header input,nav a{padding:7px 10px}
+header h1{font-size:19px;white-space:nowrap}
+header .sub{font-size:12px;white-space:nowrap}
+#day{max-width:140px}#src{max-width:130px}
+@media (min-width:1200px){header,#tools,header .row,nav{flex-wrap:nowrap}header{gap:8px}header .row,nav{gap:6px}}
 </style>
 </head>
 <body>
@@ -115,11 +122,17 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 <header>
   <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#fff" stroke-width="5"/><rect x="10" y="20" width="44" height="32" rx="7" fill="#fff"/><path d="M22 36l7 7 14-15" fill="none" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Job Tracker</h1><div class="sub" id="today"></div></div></div>
   <nav class="row" aria-label="Pages"><a class="btn" href="#overview" id="navOverview">Overview</a><a class="btn" href="#board" id="navBoard">Jobs board</a></nav>
+  <div class="row" id="tools">
+    <button id="vBoard">Board</button><button id="vTable">Table</button>
+    <input id="q" type="search" placeholder="Search" aria-label="Search role, company, notes">
+    <select id="day" aria-label="Day added"></select>
+    <select id="src"></select>
+    <select id="min"><option value="0">Any match</option><option value="50">50%+</option><option value="70">70%+</option><option value="85">85%+</option></select>
+  </div>
   <div class="row">
     <button class="primary" id="add">+ Add job</button>
-    <label class="btn">Import<input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
-    <button id="backup">Backup</button>
-    <button id="csv">Export CSV</button>
+    <select id="more" aria-label="Import, backup and export"><option value="" hidden selected>More</option><option value="import">Import</option><option value="backup">Backup</option><option value="csv">Export CSV</option></select>
+    <input type="file" id="file" accept=".json,.xlsx,.csv" hidden>
   </div>
 </header>
 
@@ -139,13 +152,6 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
   </section>
   </div>
   <div id="pageBoard">
-  <div class="row" style="margin-bottom:12px">
-    <button id="vBoard">Board</button><button id="vTable">Table</button>
-    <input id="q" type="search" placeholder="Search role, company, notes" style="flex:1;min-width:180px">
-    <select id="day" aria-label="Day added"></select>
-    <select id="src"></select>
-    <select id="min"><option value="0">Any match</option><option value="50">50%+</option><option value="70">70%+</option><option value="85">85%+</option></select>
-  </div>
   <div id="view"></div>
   </div>
 </main>
@@ -264,8 +270,8 @@ $("#file").onchange=async e=>{
 };
 
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
-$("#backup").onclick=()=>download(`jobs-backup-${iso(new Date())}.json`,JSON.stringify({jobs},null,1),"application/json");
-$("#csv").onclick=()=>{
+const backup=()=>download(`jobs-backup-${iso(new Date())}.json`,JSON.stringify({jobs},null,1),"application/json");
+const exportCsv=()=>{
   const k=["added","role","company","status","match","source","posted","applied","follow","link","gap","notes"];
   const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
   download("jobs.csv",[k.join(","),...live().map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
@@ -278,6 +284,7 @@ function undoBar(j,before){
   clearTimeout(undoTimer);undoTimer=setTimeout(()=>$("#undo").hidden=true,8000);
   $("#undoBtn").onclick=()=>{j.status=before;$("#undo").hidden=true;save();render()};
 }
+$("#more").onchange=e=>{const v=e.target.value;e.target.value="";if(v==="import")$("#file").click();else if(v==="backup")backup();else if(v==="csv")exportCsv()};
 function setStatus(id,s){
   const j=jobs.find(x=>x.id===id); if(!j||j.status===s)return;
   const before=j.status;
@@ -301,6 +308,7 @@ function filtered(){
 
 function render(){
   $("#empty").hidden=jobs.length>0; $("#main").hidden=!jobs.length;
+  $("#tools").hidden=!jobs.length||location.hash!=="#board";
   const all=live();
   const n=s=>all.filter(j=>j.status===s).length, today=iso(new Date());
   const sent=n("Applied")+n("Interview");
@@ -384,7 +392,7 @@ $("#view").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c){e.
 /* Two pages in one file: #overview and #board, sharing the same saved jobs. */
 function page(){
   const board=location.hash==="#board";
-  $("#pageBoard").hidden=!board;$("#pageOverview").hidden=board;
+  $("#pageBoard").hidden=!board;$("#tools").hidden=!board||!jobs.length;$("#pageOverview").hidden=board;
   for(const [el,on] of [[$("#navBoard"),board],[$("#navOverview"),!board]]){el.classList.toggle("on",on);on?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current")}
   document.title="Job Tracker · "+(board?"Jobs board":"Overview");
   scrollTo(0,0);
@@ -398,6 +406,7 @@ function openMenu(sel){
   menuFor=sel;sel.setAttribute("aria-expanded","true");
   menu=document.createElement("div");menu.className="menu";menu.setAttribute("role","listbox");
   for(const o of sel.options){
+    if(o.hidden)continue;
     const b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",o.selected);
     const color=o.value===GONE?"#f04438":STATUSES[o.value];
     if(color){const dot=document.createElement("i");dot.style.background=color;b.append(dot)}
@@ -434,7 +443,7 @@ if(matchMedia("(pointer:fine)").matches){
   addEventListener("scroll",e=>{if(menu&&!menu.contains(e.target))closeMenu()},true);
   addEventListener("resize",()=>closeMenu());
 }
-$("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 render();
 </script>
 </body>
