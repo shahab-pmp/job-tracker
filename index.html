@@ -168,7 +168,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .kpi{padding:10px 14px}
   .kpi b{font-size:24px}
   .panels{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
-  .a-chart{grid-column:2/-1;min-height:0;overflow:hidden!important}
+  .a-chart{grid-column:1/-1;min-height:0;overflow:hidden!important}
   .a-rings .ring{width:46px;height:46px}
   .a-rings .ring span{width:34px;height:34px;font-size:11px}
   .a-rings .ringrow{margin-bottom:5px;line-height:1.25}
@@ -224,6 +224,25 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .side nav a.on{color:#fff}
   .side nav a.on .ico{color:var(--accent)}
 }
+/* Slimmer side panel, open and closed. */
+@media (min-width:1000px) and (min-height:450px){
+  .wrap{border-radius:24px 0 0 0}
+  .side{width:172px;gap:14px;padding:12px 0}
+  .side .brand{padding:2px 14px;font-size:16px;gap:9px}
+  .side .logo{width:30px;height:30px}
+  .side nav{margin-top:8px;gap:4px}
+  .side nav a{margin-left:10px;padding:9px 14px;gap:10px}
+  .side nav a.on::before,.side nav a.on::after{width:18px;height:18px}
+  .side nav a.on::before{background:radial-gradient(circle at 0 0,transparent 17.5px,var(--bg) 18px)}
+  .side nav a.on::after{background:radial-gradient(circle at 0 100%,transparent 17.5px,var(--bg) 18px)}
+  .side .actions{padding:0 8px;gap:2px}
+  .side .actions>*{padding:7px 10px;gap:10px}
+  .nc .side{width:52px}
+  .nc .side .brand{padding:2px 0;gap:0}
+  .nc .side nav a{margin-left:7px;padding:9px 0;padding-right:4px;gap:0}
+  .nc .side .actions{padding:0 7px}
+  .nc .side .actions>*{padding:8px 0;gap:0}
+}
 </style>
 </head>
 <body>
@@ -254,7 +273,6 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   <div id="pageOverview">
   <section class="kpis" id="kpis"></section>
   <section class="panels">
-    <div class="card a-rings"><h2>Progress</h2><div id="rings"></div></div>
     <div class="card a-chart"><div class="chead"><h2>Activity, last 14 days</h2><span class="key"><i style="background:#8b78ff"></i>Jobs added<i style="background:#12b77f"></i>Applications</span></div><div id="chart"></div></div>
     <div class="card"><h2>Pipeline</h2><div id="pipeline"></div></div>
     <div class="card"><h2>Best matches to apply</h2><div class="list" id="best"></div></div>
@@ -437,9 +455,6 @@ function render(){
     ["Total jobs",all.length,all.filter(isNew).length+" added today","#10b981",'<path d="M9 4h6v4H9zM4 8h16v12H4zM4 13h16"/>'],
     ["Waiting to apply",waiting,strong+" matches of 70% or more","#79bd3a",'<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>']]
     .map(([l,v,sub,c,d])=>`<div class="kpi" style="background:${c}"><span class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span><div><span>${l}</span><b>${v}</b><small>${sub}</small></div></div>`).join("");
-  const pct=(a,b)=>b?Math.round(a/b*100):0;
-  $("#rings").innerHTML=[["Applied",pct(sent,all.length),"#f98a1c",`${sent} of ${all.length} jobs`],["Strong match",pct(strong,all.length),"#2fa84f",`${strong} at 70% or more`],["Interviews",rate,"#1aa7a1",`${heard} of ${sent} applications`]]
-    .map(([l,v,c,sub])=>`<div class="ringrow"><div class="ring" style="background:conic-gradient(${c} ${v}%,#2b2e3c 0)"><span>${v}%</span></div><div><b>${l}</b><br><span class="muted">${sub}</span></div></div>`).join("");
   const max=Math.max(1,...Object.keys(STATUSES).map(n));
   $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,c)).join("");
   const item=(j,right)=>`<div data-id="${esc(j.id)}"><span><b>${esc(j.role)}</b><br><span class="muted">${esc(j.company)}</span></span><span>${right}</span></div>`;
