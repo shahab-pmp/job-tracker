@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Job Tracker</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235b2bd1%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23351283%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2020v-4a4%204%200%200%201%204-4h8a4%204%200%200%201%204%204v4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2220%22%20width%3D%2244%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M22%2036l7%207%2014-15%22%20fill%3D%22none%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230e5a70%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23073447%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M24%2020v-4a4%204%200%200%201%204-4h8a4%204%200%200%201%204%204v4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2220%22%20width%3D%2244%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M22%2036l7%207%2014-15%22%20fill%3D%22none%22%20stroke%3D%22%230a5a70%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#161a22;--muted:#667085;--line:#e4e7ec;--accent:#4f46e5;--shadow:0 1px 3px rgba(16,24,40,.08)}
 *{box-sizing:border-box}
@@ -111,21 +111,21 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 .brand{display:flex;gap:10px;align-items:center}
 .logo{width:40px;height:40px;flex:none}
 /* Look: purple side menu, light page, white panels, coloured summary cards. */
-:root{--bg:#f4f4f8;--card:#fff;--text:#1d1b2e;--muted:#77748c;--line:#e7e6ef;--accent:#40189d;--shadow:0 4px 18px rgba(32,20,80,.06);--job:#fff;--col:#e9e8f1;--chip:#f2f0fa;color-scheme:light}
+:root{--bg:#f4f4f8;--card:#fff;--text:#1d1b2e;--muted:#77748c;--line:#e7e6ef;--accent:#073447;--shadow:0 4px 18px rgba(32,20,80,.06);--job:#fff;--col:#e9e8f1;--chip:#f2f0fa;color-scheme:light}
 body{display:flex;min-height:100dvh}
 .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.side{width:196px;flex:none;background:#40189d;color:#fff;display:flex;flex-direction:column;gap:18px;padding:16px 0}
+.side{width:196px;flex:none;background:#073447;color:#fff;display:flex;flex-direction:column;gap:18px;padding:16px 0}
 .side .brand{padding:0 16px;font-size:17px;white-space:nowrap}
 .side .logo{width:36px;height:36px}
 .side nav{display:flex;flex-direction:column;gap:6px}
-.side nav a{display:flex;gap:12px;align-items:center;margin-right:14px;padding:11px 18px;border-radius:0 24px 24px 0;color:#d9d1f5}
+.side nav a{display:flex;gap:12px;align-items:center;margin-right:14px;padding:11px 18px;border-radius:0 24px 24px 0;color:#cfe3ea}
 .side nav a:hover{background:rgba(255,255,255,.1)}
-.side nav a.on{background:#fff;color:#40189d;border:0;font-weight:700}
+.side nav a.on{background:#fff;color:#073447;border:0;font-weight:700}
 .side .actions{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding:0 12px}
-.side .actions>*{display:flex;gap:12px;align-items:center;border:0;background:none;color:#d9d1f5;border-radius:20px;padding:8px 12px;text-align:left}
+.side .actions>*{display:flex;gap:12px;align-items:center;border:0;background:none;color:#cfe3ea;border-radius:20px;padding:8px 12px;text-align:left}
 .side .actions>*:hover{background:rgba(255,255,255,.1);color:#fff}
-.side #add{background:#fff;color:#40189d;font-weight:700;justify-content:center;margin-bottom:6px}
-.side #add:hover{background:#efeaff;color:#40189d}
+.side #add{background:#fff;color:#073447;font-weight:700;justify-content:center;margin-bottom:6px}
+.side #add:hover{background:#e2f6f7;color:#073447}
 .side :focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .wrap{flex:1;min-width:0;max-width:none}
 header{flex-wrap:wrap;justify-content:flex-start;gap:16px}
@@ -184,7 +184,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 }
 /* Side panel: the current page is a light tab cut into the purple, and the page has a rounded corner. */
 @media (min-width:1000px) and (min-height:450px){
-  body{background:#40189d}
+  body{background:#073447}
   .wrap{background:var(--bg);border-radius:36px 0 0 0}
   .side{width:208px}
   .side .brand{padding:2px 18px;font-size:18px;font-style:italic;font-weight:700}
@@ -192,7 +192,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .side nav a{position:relative;margin:0 0 0 18px;padding:13px 20px;border-radius:26px 0 0 26px}
   .side nav a:hover:not(.on){background:rgba(255,255,255,.1)}
   .side nav a.on{background:var(--bg);color:#1d1b2e}
-  .side nav a.on .ico{color:#40189d}
+  .side nav a.on .ico{color:#073447}
   .side nav a.on::before,.side nav a.on::after{content:"";position:absolute;right:0;width:26px;height:26px;pointer-events:none}
   .side nav a.on::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent 25.5px,var(--bg) 26px)}
   .side nav a.on::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 25.5px,var(--bg) 26px)}
@@ -212,10 +212,10 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 }
 @media (prefers-reduced-motion:reduce){.side,.side span,.side .brand b{transition:none!important}}
 /* Dark theme, keeping the purple side panel and the coloured cards. */
-:root{--bg:#101118;--card:#1a1c27;--text:#eceef6;--muted:#9a9db1;--line:#2b2e3c;--accent:#9d8cff;--shadow:none;--job:#232634;--col:#171923;--chip:#2f3242;color-scheme:dark}
+:root{--bg:#101118;--card:#1a1c27;--text:#eceef6;--muted:#9a9db1;--line:#2b2e3c;--accent:#4cd6da;--shadow:none;--job:#232634;--col:#171923;--chip:#2f3242;color-scheme:dark}
 #q,#vBoard,#vTable,#day,#src,#min{background-color:var(--card)}
 .ring span{background:var(--card)}
-#vBoard.on,#vTable.on,button.primary,.pill.new{background-color:#5b37d6;border-color:#5b37d6;color:#fff}
+#vBoard.on,#vTable.on,button.primary,.pill.new{background-color:#0e7f8c;border-color:#0e7f8c;color:#fff}
 .menu{box-shadow:0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
 .menu.centre{box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 0 1px var(--line)}
 #undo{box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -278,7 +278,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </head>
 <body>
 <aside class="side">
-  <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#fff"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#40189d" stroke-width="5"/><rect x="10" y="20" width="44" height="32" rx="7" fill="#40189d"/><path d="M22 36l7 7 14-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Job Tracker</b></div>
+  <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#fff"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#073447" stroke-width="5"/><rect x="10" y="20" width="44" height="32" rx="7" fill="#073447"/><path d="M22 36l7 7 14-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Job Tracker</b></div>
   <nav aria-label="Pages"><a href="#overview" id="navOverview" title="Dashboard"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Dashboard</span></a><a href="#board" id="navBoard" title="Jobs board"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z"/></svg><span>Jobs board</span></a></nav>
   <div class="actions">
     <button id="add" title="Add job"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add job</span></button>
@@ -304,7 +304,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   <div id="pageOverview">
   <section class="kpis" id="kpis"></section>
   <section class="panels">
-    <div class="card a-chart"><div class="chead"><h2>Activity, last 7 days</h2><span class="key"><i style="background:#8b78ff"></i>Jobs added<i style="background:#12b77f"></i>Applications</span></div><div id="chart"></div></div>
+    <div class="card a-chart"><div class="chead"><h2>Activity, last 7 days</h2><span class="key"><i style="background:#4cd6da"></i>Jobs added<i style="background:#ffd21f"></i>Applications</span></div><div id="chart"></div></div>
     <div class="card"><h2>Pipeline</h2><div class="bars" id="pipeline"></div></div>
     <div class="card"><h2>Best matches to apply</h2><div class="list" id="best"></div></div>
     <div class="card"><h2>Follow-ups</h2><div class="list" id="follow"></div></div>
@@ -351,7 +351,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const STATUSES={"To review":"#10b981","Check first":"#e08a12","Applied":"#2f9be8","Interview":"#5b37e0","Skipped":"#6f7388"};
+const STATUSES={"To review":"#10b981","Check first":"#e08a12","Applied":"#0e8f9c","Interview":"#1b6f9c","Skipped":"#6f7388"};
 const OPEN=["To review","Check first"], KEY="jobTracker.v1";
 /* Choosing "Rejected" removes the card. A hidden record stays so the daily search does not add the job again. */
 const GONE="Rejected";
@@ -481,8 +481,8 @@ function render(){
   const due0=all.filter(j=>j.follow&&j.follow<=today&&["Applied","Interview"].includes(j.status)).length;
   const rate=sent?Math.round(heard/sent*100):0;
   $("#kpis").innerHTML=[
-    ["Interviews",n("Interview"),sent?rate+"% of applications":"No applications yet","#4527d9",'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>'],
-    ["Applications sent",sent,due0+(due0===1?" follow-up due":" follow-ups due"),"#2f9be8",'<path d="M4 8h16v11H4zM9 8V5h6v3"/>'],
+    ["Interviews",n("Interview"),sent?rate+"% of applications":"No applications yet","#0a4a66",'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>'],
+    ["Applications sent",sent,due0+(due0===1?" follow-up due":" follow-ups due"),"#0e8f9c",'<path d="M4 8h16v11H4zM9 8V5h6v3"/>'],
     ["Total jobs",all.length,all.filter(isNew).length+" added today","#10b981",'<path d="M9 4h6v4H9zM4 8h16v12H4zM4 13h16"/>'],
     ["Waiting to apply",waiting,strong+" matches of 70% or more","#79bd3a",'<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>']]
     .map(([l,v,sub,c,d])=>`<div class="kpi" style="background:${c}"><span class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span><div><span>${l}</span><b>${v}</b><small>${sub}</small></div></div>`).join("");
@@ -519,8 +519,8 @@ function drawChart(){
   box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Jobs added and applications per day">`+
     [0,1,2,3,4].map(k=>`<line x1="${L}" x2="${W-R}" y1="${y(top*k/4)}" y2="${y(top*k/4)}" stroke="#282b38"/><text x="0" y="${y(top*k/4)+3}">${top*k/4}</text>`).join("")+
     days.map((d,i)=>(6-i)%step?"":`<text x="${x(i)}" y="${H-4}" text-anchor="${i===6?"end":i===0?"start":"middle"}">${label(d)}</text>`).join("")+
-    [[added,"#8b78ff"],[applied,"#12b77f"]].map(([a,c])=>`<path d="${path(a)}L${x(6)} ${y(0)}L${x(0)} ${y(0)}Z" fill="${c}" opacity=".12"/><path d="${path(a)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")+
-    days.map((d,i)=>`<g class="hit"><rect x="${x(i)-(W-L-R)/12}" y="0" width="${(W-L-R)/6}" height="${H-B}" fill="transparent"/><title>${label(d)}: ${added[i]} added, ${applied[i]} applications</title><circle cx="${x(i)}" cy="${y(added[i])}" r="4" fill="#8b78ff"/><circle cx="${x(i)}" cy="${y(applied[i])}" r="4" fill="#12b77f"/></g>`).join("")+"</svg>";
+    [[added,"#4cd6da"],[applied,"#ffd21f"]].map(([a,c])=>`<path d="${path(a)}L${x(6)} ${y(0)}L${x(0)} ${y(0)}Z" fill="${c}" opacity=".12"/><path d="${path(a)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")+
+    days.map((d,i)=>`<g class="hit"><rect x="${x(i)-(W-L-R)/12}" y="0" width="${(W-L-R)/6}" height="${H-B}" fill="transparent"/><title>${label(d)}: ${added[i]} added, ${applied[i]} applications</title><circle cx="${x(i)}" cy="${y(added[i])}" r="4" fill="#4cd6da"/><circle cx="${x(i)}" cy="${y(applied[i])}" r="4" fill="#ffd21f"/></g>`).join("")+"</svg>";
 }
 
 const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")+`<option value="${GONE}">${GONE} (remove)</option>`;
