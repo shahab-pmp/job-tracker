@@ -182,6 +182,21 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .side .actions{margin:0 0 0 auto;flex-direction:row;flex-wrap:wrap;padding:0}
   .side #add{margin:0}
 }
+/* Side panel: the current page is a light tab cut into the purple, and the page has a rounded corner. */
+@media (min-width:1000px) and (min-height:450px){
+  body{background:#40189d}
+  .wrap{background:var(--bg);border-radius:36px 0 0 0}
+  .side{width:208px}
+  .side .brand{padding:2px 18px;font-size:18px;font-style:italic;font-weight:700}
+  .side nav{margin-top:12px;gap:8px}
+  .side nav a{position:relative;margin:0 0 0 18px;padding:13px 20px;border-radius:26px 0 0 26px}
+  .side nav a:hover:not(.on){background:rgba(255,255,255,.1)}
+  .side nav a.on{background:var(--bg);color:#1d1b2e}
+  .side nav a.on .ico{color:#40189d}
+  .side nav a.on::before,.side nav a.on::after{content:"";position:absolute;right:0;width:26px;height:26px;pointer-events:none}
+  .side nav a.on::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent 25.5px,var(--bg) 26px)}
+  .side nav a.on::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 25.5px,var(--bg) 26px)}
+}
 </style>
 </head>
 <body>
