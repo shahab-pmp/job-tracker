@@ -197,21 +197,36 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .side nav a.on::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent 25.5px,var(--bg) 26px)}
   .side nav a.on::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 25.5px,var(--bg) 26px)}
 }
+#sideBtn{display:none}
+@media (min-width:1000px) and (min-height:450px){
+  #sideBtn{display:grid;place-items:center;border:0;background:none;padding:6px;margin-right:-8px;border-radius:10px}
+  #sideBtn:hover{background:#e9e8f1}
+  .side{transition:width .22s ease}
+  .side span,.side .brand b{overflow:hidden;white-space:nowrap;max-width:150px;transition:max-width .22s ease,opacity .18s ease}
+  .side .brand b{padding-right:4px}
+  .nc .side{width:78px}
+  .nc .side span,.nc .side .brand b{max-width:0;opacity:0;padding:0}
+  .nc .side .brand{gap:0;justify-content:center;padding:2px 0}
+  .nc .side nav a{justify-content:center;gap:0;margin-left:12px;padding-left:0;padding-right:8px}
+  .nc .side .actions>*{justify-content:center;gap:0;padding-left:0;padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){.side,.side span,.side .brand b{transition:none!important}}
 </style>
 </head>
 <body>
 <aside class="side">
   <div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#fff"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#40189d" stroke-width="5"/><rect x="10" y="20" width="44" height="32" rx="7" fill="#40189d"/><path d="M22 36l7 7 14-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Job Tracker</b></div>
-  <nav aria-label="Pages"><a href="#overview" id="navOverview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Dashboard</a><a href="#board" id="navBoard"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z"/></svg>Jobs board</a></nav>
+  <nav aria-label="Pages"><a href="#overview" id="navOverview" title="Dashboard"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Dashboard</span></a><a href="#board" id="navBoard" title="Jobs board"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v14h-4z"/></svg><span>Jobs board</span></a></nav>
   <div class="actions">
-    <button id="add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add job</button>
-    <label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Import<input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
-    <button id="backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Backup</button>
-    <button id="csv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Export CSV</button>
+    <button id="add" title="Add job"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add job</span></button>
+    <label class="btn" title="Import"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Import</span><input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
+    <button id="backup" title="Backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Backup</span></button>
+    <button id="csv" title="Export CSV"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Export CSV</span></button>
   </div>
 </aside>
 <div class="wrap">
 <header>
+  <button type="button" id="sideBtn" aria-label="Close side panel" aria-expanded="true" title="Close side panel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button>
   <h1 id="pageTitle">Dashboard</h1>
   <input id="q" type="search" placeholder="Search role, company, notes" aria-label="Search jobs">
   <div class="sub" id="today"></div>
@@ -569,6 +584,18 @@ if(matchMedia("(pointer:fine)").matches){
   addEventListener("scroll",e=>{if(menu&&!menu.contains(e.target))closeMenu()},true);
   addEventListener("resize",()=>closeMenu());
 }
+/* Side panel: open or closed, remembered in this browser. */
+function setSide(closed){
+  document.body.classList.toggle("nc",closed);
+  const b=$("#sideBtn"),t=closed?"Open side panel":"Close side panel";
+  b.setAttribute("aria-expanded",!closed);b.setAttribute("aria-label",t);b.title=t;
+}
+try{setSide(localStorage.getItem("jobTracker.side")==="closed")}catch(e){}
+$("#sideBtn").onclick=()=>{
+  const closed=!document.body.classList.contains("nc");setSide(closed);
+  try{localStorage.setItem("jobTracker.side",closed?"closed":"open")}catch(e){}
+};
+$(".side").addEventListener("transitionend",e=>{if(e.target===e.currentTarget)drawChart()});
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 render();drawChart();
 </script>
