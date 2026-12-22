@@ -39,6 +39,7 @@ nav a{text-decoration:none;color:var(--text)}
 .job{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);cursor:grab}
 .job strong{display:block}
 .pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:12px;border:1px solid var(--line);margin:6px 4px 0 0}
+.pill.new{background:var(--accent);border-color:var(--accent);color:#fff}
 .job select{width:100%;margin-top:8px;padding:4px 8px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -86,6 +87,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="row" style="margin-bottom:12px">
     <button id="vBoard">Board</button><button id="vTable">Table</button>
     <input id="q" type="search" placeholder="Search role, company, notes" style="flex:1;min-width:180px">
+    <select id="day" aria-label="Day added"></select>
     <select id="src"></select>
     <select id="min"><option value="0">Any match</option><option value="50">50%+</option><option value="70">70%+</option><option value="85">85%+</option></select>
   </div>
@@ -129,6 +131,10 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${Str
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let jobs=[], view="board", sort={k:"match",dir:-1}, editing=null;
 try{jobs=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+/* "added" is the day a job reached this dashboard. Jobs saved before it existed get today's date once. */
+if(jobs.some(j=>!j.added)){jobs.forEach(j=>{if(!j.added)j.added=iso(new Date())});try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){}}
+const dayName=d=>{const x=new Date(d+"T00:00:00");return isNaN(x)?d:x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).replace(",","")};
+const isNew=j=>j.added===iso(new Date());
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){alert("This browser could not save. Use Backup to keep a copy.")}}
 function clean(j){
@@ -137,7 +143,7 @@ function clean(j){
     status:Object.hasOwn(STATUSES,j.status)?j.status:"To review",
     match:Number.isFinite(m)?Math.round(m>0&&m<=1?m*100:m):"",
     source:j.source||"",posted:j.posted||"",applied:j.applied||"",follow:j.follow||"",
-    link:safe(j.link),gap:j.gap||"",notes:j.notes||""};
+    link:safe(j.link),gap:j.gap||"",notes:j.notes||"",added:/^\d{4}-\d{2}-\d{2}$/.test(j.added)?j.added:""};
 }
 const same=(a,b)=>(a.link&&a.link===b.link)||(a.company+"|"+a.role).toLowerCase()===(b.company+"|"+b.role).toLowerCase();
 
@@ -147,7 +153,7 @@ function merge(list){
   for(const raw of list){
     const n=clean(raw); if(!n.role||!n.company) continue;
     const old=jobs.find(j=>same(j,n));
-    if(!old){jobs.push({...n,id:uid()});added++;continue}
+    if(!old){jobs.push({...n,id:uid(),added:n.added||iso(new Date())});added++;continue}
     let changed=false;
     if(OPEN.includes(old.status)&&!OPEN.includes(n.status)){old.status=n.status;changed=true}
     for(const k of ["match","source","posted","applied","follow","link","gap","notes"])
@@ -200,7 +206,7 @@ $("#file").onchange=async e=>{
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 $("#backup").onclick=()=>download(`jobs-backup-${iso(new Date())}.json`,JSON.stringify({jobs},null,1),"application/json");
 $("#csv").onclick=()=>{
-  const k=["role","company","status","match","source","posted","applied","follow","link","gap","notes"];
+  const k=["added","role","company","status","match","source","posted","applied","follow","link","gap","notes"];
   const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
   download("jobs.csv",[k.join(","),...jobs.map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
 };
@@ -219,8 +225,9 @@ const bar=(label,n,max,color)=>`<div class="bar"><span>${esc(label)}</span><div 
 const mt=j=>j.match===""?"":`${j.match}%`;
 
 function filtered(){
-  const q=$("#q").value.toLowerCase(),s=$("#src").value,m=+$("#min").value;
-  return jobs.filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m));
+  const today=iso(new Date());
+  const q=$("#q").value.toLowerCase(),s=$("#src").value,m=+$("#min").value,d=$("#day").value;
+  return jobs.filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m)&&(!d||j.added===(d==="today"?today:d)));
 }
 
 function render(){
@@ -228,7 +235,7 @@ function render(){
   const n=s=>jobs.filter(j=>j.status===s).length, today=iso(new Date());
   const sent=jobs.filter(j=>["Applied","Interview","Offer","Rejected"].includes(j.status)).length;
   const heard=n("Interview")+n("Offer");
-  $("#kpis").innerHTML=[["Total jobs",jobs.length],["Waiting to apply",n("To review")+n("Check first")],["Applications sent",sent],["Interviews",n("Interview")],["Offers",n("Offer")],["Interview rate",sent?Math.round(heard/sent*100)+"%":"n/a"]]
+  $("#kpis").innerHTML=[["Added today",jobs.filter(isNew).length],["Total jobs",jobs.length],["Waiting to apply",n("To review")+n("Check first")],["Applications sent",sent],["Interviews",n("Interview")],["Offers",n("Offer")],["Interview rate",sent?Math.round(heard/sent*100)+"%":"n/a"]]
     .map(([l,v])=>`<div class="card kpi"><span class="muted">${l}</span><b>${v}</b></div>`).join("");
   const max=Math.max(1,...Object.keys(STATUSES).map(n));
   $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,c)).join("");
@@ -240,6 +247,9 @@ function render(){
   const by={};jobs.forEach(j=>{const k=j.source||"Other";by[k]=(by[k]||0)+1});
   const smax=Math.max(1,...Object.values(by));
   $("#sources").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v,smax,"var(--accent)")).join("");
+  const day=$("#day").value;
+  $("#day").innerHTML='<option value="">All days</option><option value="today">Today</option>'+[...new Set(jobs.map(j=>j.added))].sort().reverse().map(d=>`<option value="${esc(d)}">${esc(dayName(d))}</option>`).join("");
+  $("#day").value=[...$("#day").options].some(o=>o.value===day)?day:"";
   const cur=$("#src").value;
   $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(jobs.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
   renderView();
@@ -255,12 +265,12 @@ function renderView(){
     $("#view").innerHTML='<div class="board">'+Object.entries(STATUSES).map(([s,c])=>{
       const col=list.filter(j=>j.status===s).sort((a,b)=>(+b.match||0)-(+a.match||0));
       return `<div class="col" data-status="${s}"><h3><span><i class="dot" style="background:${c}"></i>${s}</span><span class="muted">${col.length}</span></h3>`+
-      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+"</div>";
+      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${isNew(j)?'<span class="pill new">New</span> ':""}${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+"</div>";
     }).join("")+"</div>";
   }else{
     const rows=[...list].sort((a,b)=>{const x=a[sort.k],y=b[sort.k];return (sort.k==="match"?(+x||0)-(+y||0):String(x).localeCompare(String(y)))*sort.dir});
-    $("#view").innerHTML='<div class="card" style="overflow-x:auto"><table><thead><tr>'+[["role","Role"],["company","Company"],["match","Match"],["status","Status"],["posted","Posted"],["source","Source"],["gap","Gap or risk"]].map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("")+"<th>Link</th></tr></thead><tbody>"+
-      rows.map(j=>`<tr data-id="${esc(j.id)}"><td><a href="#" class="edit">${esc(j.role)}</a></td><td>${esc(j.company)}</td><td>${mt(j)}</td><td><select aria-label="Status">${options(j.status)}</select></td><td>${esc(j.posted)}</td><td>${esc(j.source)}</td><td class="muted">${esc(j.gap)}</td><td>${link(j)}</td></tr>`).join("")+"</tbody></table></div>";
+    $("#view").innerHTML='<div class="card" style="overflow-x:auto"><table><thead><tr>'+[["added","Added"],["role","Role"],["company","Company"],["match","Match"],["status","Status"],["posted","Posted"],["source","Source"],["gap","Gap or risk"]].map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("")+"<th>Link</th></tr></thead><tbody>"+
+      rows.map(j=>`<tr data-id="${esc(j.id)}"><td style="white-space:nowrap">${esc(dayName(j.added))}${isNew(j)?' <span class="pill new">New</span>':""}</td><td><a href="#" class="edit">${esc(j.role)}</a></td><td>${esc(j.company)}</td><td>${mt(j)}</td><td><select aria-label="Status">${options(j.status)}</select></td><td>${esc(j.posted)}</td><td>${esc(j.source)}</td><td class="muted">${esc(j.gap)}</td><td>${link(j)}</td></tr>`).join("")+"</tbody></table></div>";
   }
 }
 
@@ -275,6 +285,7 @@ function edit(id){
 }
 $("#form").onsubmit=()=>{
   const data=clean({...Object.fromEntries(new FormData($("#form"))),id:editing?.id});
+  data.added=editing?editing.added:iso(new Date());
   if(editing)Object.assign(editing,data);else jobs.push(data);
   save();setTimeout(render);
 };
@@ -283,7 +294,7 @@ $("#del").onclick=()=>{if(confirm("Delete this job?")){jobs=jobs.filter(j=>j!==e
 $("#add").onclick=()=>edit(null);
 $("#vBoard").onclick=()=>{view="board";renderView()};
 $("#vTable").onclick=()=>{view="table";renderView()};
-$("#q").oninput=$("#src").onchange=$("#min").onchange=renderView;
+$("#q").oninput=$("#day").onchange=$("#src").onchange=$("#min").onchange=renderView;
 
 $("#main").addEventListener("change",e=>{const el=e.target.closest("[data-id]");if(el&&e.target.matches("#view select"))setStatus(el.dataset.id,e.target.value)});
 $("#main").addEventListener("click",e=>{
