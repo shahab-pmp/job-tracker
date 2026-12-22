@@ -9,6 +9,9 @@
 :root{--bg:#f5f6f8;--card:#fff;--text:#161a22;--muted:#667085;--line:#e4e7ec;--accent:#4f46e5;--shadow:0 1px 3px rgba(16,24,40,.08)}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--text:#eceef2;--muted:#98a2b3;--line:#2a2f3a;--accent:#8b83ff;--shadow:none}}
 *{box-sizing:border-box}
+/* Hide the page scrollbar. Mouse wheel, touchpad and keys still scroll. */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
 .wrap{max-width:1500px;margin:0 auto;padding:20px}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
@@ -28,8 +31,8 @@ nav a{text-decoration:none;color:var(--text)}
 .track{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
 .fill{height:100%;border-radius:6px}
 .list div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
-.col{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:12px;padding:10px;min-height:220px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
+.col{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:12px;padding:8px;min-height:220px;min-width:0;overflow-wrap:anywhere}
 .col.over{outline:2px dashed var(--accent)}
 .col h3{margin:2px 4px 10px;font-size:13px;display:flex;justify-content:space-between}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
