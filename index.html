@@ -105,10 +105,10 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 .menu button[aria-selected=true]::after{content:"\2713";margin-left:auto;padding-left:14px;color:var(--accent)}
 .menu i{width:8px;height:8px;border-radius:50%;flex:none}
 .menu .danger{color:#f04438}
-.menu.inline{position:static;background:var(--chip);box-shadow:none;border-radius:0 0 8px 8px;padding:3px;border-top:1px solid var(--line)}
-.menu.inline button{padding:5px 7px}
-.menu.inline button:hover,.menu.inline button:focus-visible{background:var(--job)}
-.job select[aria-expanded=true]{border-radius:8px 8px 0 0}
+.menu.centre{background:var(--chip);border-radius:8px;padding:3px;animation:grow .14s ease-out}
+.menu.centre button{padding:5px 7px}
+.menu.centre button:hover,.menu.centre button:focus-visible{background:var(--job)}
+@keyframes grow{from{opacity:.4;transform:scaleY(.15)}}
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 .brand{display:flex;gap:10px;align-items:center}
 .logo{width:40px;height:40px;flex:none}
@@ -409,16 +409,16 @@ function openMenu(sel){
     b.onclick=()=>{const v=o.value,target=menuFor,changed=target.value!==v;closeMenu(true);if(changed){target.value=v;target.dispatchEvent(new Event("change",{bubbles:true}))}};
     menu.append(b);
   }
-  if(sel.closest(".job")){ /* on a card the list is part of the card, which grows to hold it */
-    menu.classList.add("inline");sel.after(menu);
-    /* scroll only after the mouse button is released, or the release lands on another part of the card and opens the editor */
-    const list=menu,show=()=>list.scrollIntoView({block:"nearest"});
-    if(window.event&&window.event.type==="mousedown")addEventListener("mouseup",()=>setTimeout(show),{once:true});else show();
+  (sel.closest("dialog")||document.body).append(menu);
+  const r=sel.getBoundingClientRect();
+  if(sel.closest(".job")){ /* on a card the list opens in place of the box, growing equally up and down from its middle */
+    menu.classList.add("centre");
+    menu.style.width=r.width+"px";menu.style.maxHeight=innerHeight-16+"px";
+    menu.style.left=r.left+"px";
+    menu.style.top=Math.max(8,Math.min(r.top+r.height/2-menu.offsetHeight/2,innerHeight-menu.offsetHeight-8))+"px";
     (menu.querySelector("[aria-selected=true]")||menu.firstChild).focus({preventScroll:true});
     return;
   }
-  (sel.closest("dialog")||document.body).append(menu);
-  const r=sel.getBoundingClientRect();
   menu.style.minWidth=r.width+"px";
   const h=menu.offsetHeight,below=innerHeight-r.bottom-8,above=r.top-8;
   const up=h>below&&above>below,room=up?above:below;
@@ -443,7 +443,7 @@ if(matchMedia("(pointer:fine)").matches){
       else if(e.key==="Tab")closeMenu(true);
     }else if(e.target.matches("select")&&["Enter"," ","ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();openMenu(e.target)}
   },true);
-  addEventListener("scroll",e=>{if(menu&&!menu.classList.contains("inline")&&!menu.contains(e.target))closeMenu()},true);
+  addEventListener("scroll",e=>{if(menu&&!menu.contains(e.target))closeMenu()},true);
   addEventListener("resize",()=>closeMenu());
 }
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
