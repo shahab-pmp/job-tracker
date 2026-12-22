@@ -17,7 +17,8 @@ h1{font-size:22px;margin:0}h2{font-size:14px;margin:0 0 12px}
 button,.btn,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
 button,.btn{cursor:pointer}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+button.on,nav a.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+nav a{text-decoration:none;color:var(--text)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
@@ -54,6 +55,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="wrap">
 <header>
   <div><h1>Job Tracker</h1><div class="sub" id="today"></div></div>
+  <nav class="row" aria-label="Pages"><a class="btn" href="#overview" id="navOverview">Overview</a><a class="btn" href="#board" id="navBoard">Jobs board</a></nav>
   <div class="row">
     <button class="primary" id="add">+ Add job</button>
     <label class="btn">Import<input type="file" id="file" accept=".json,.xlsx,.csv" hidden></label>
@@ -68,6 +70,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </div>
 
 <main id="main">
+  <div id="pageOverview">
   <section class="kpis" id="kpis"></section>
   <section class="panels">
     <div class="card"><h2>Pipeline</h2><div id="pipeline"></div></div>
@@ -75,6 +78,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="card"><h2>Follow-ups</h2><div class="list" id="follow"></div></div>
     <div class="card"><h2>By source</h2><div id="sources"></div></div>
   </section>
+  </div>
+  <div id="pageBoard">
   <div class="row" style="margin-bottom:12px">
     <button id="vBoard">Board</button><button id="vTable">Table</button>
     <input id="q" type="search" placeholder="Search role, company, notes" style="flex:1;min-width:180px">
@@ -82,6 +87,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <select id="min"><option value="0">Any match</option><option value="50">50%+</option><option value="70">70%+</option><option value="85">85%+</option></select>
   </div>
   <div id="view"></div>
+  </div>
 </main>
 </div>
 
@@ -290,6 +296,16 @@ $("#view").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c
 $("#view").addEventListener("dragleave",e=>e.target.closest(".col")?.classList.remove("over"));
 $("#view").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();c.classList.remove("over");setStatus(dragged,c.dataset.status)}});
 
+/* Two pages in one file: #overview and #board, sharing the same saved jobs. */
+function page(){
+  const board=location.hash==="#board";
+  $("#pageBoard").hidden=!board;$("#pageOverview").hidden=board;
+  for(const [el,on] of [[$("#navBoard"),board],[$("#navOverview"),!board]]){el.classList.toggle("on",on);on?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current")}
+  document.title=(board?"Jobs board":"Overview")+" · Job Tracker";
+  scrollTo(0,0);
+}
+addEventListener("hashchange",page);
+page();
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 render();
 </script>
