@@ -69,7 +69,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .wrap{height:100dvh;display:flex;flex-direction:column;padding:12px 16px}
   header{margin-bottom:10px}
   #main,#pageOverview,#pageBoard{flex:1;min-height:0;display:flex;flex-direction:column}
-  .kpis{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:10px}
   .kpi{padding:9px 12px}
   .kpi b{font-size:22px}
   .panels{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:10px;margin:0}
@@ -94,6 +94,7 @@ dialog::-webkit-scrollbar{display:none}
   .form input,.form select,.form textarea{padding:5px 10px}
   .form textarea{resize:none}
 }
+#undo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:8px 12px;background:var(--chip);box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:5;max-width:92vw}
 </style>
 </head>
 <body>
@@ -137,6 +138,8 @@ dialog::-webkit-scrollbar{display:none}
 </main>
 </div>
 
+<div id="undo" class="card" hidden><span id="undoText"></span><button id="undoBtn">Undo</button></div>
+
 <dialog id="dlg">
   <form method="dialog" id="form">
     <h2 id="dlgTitle">Job</h2>
@@ -163,8 +166,11 @@ dialog::-webkit-scrollbar{display:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const STATUSES={"To review":"#64748b","Check first":"#d97706","Applied":"#2563eb","Interview":"#7c3aed","Offer":"#16a34a","Rejected":"#dc2626","Skipped":"#a8a29e"};
+const STATUSES={"To review":"#64748b","Check first":"#d97706","Applied":"#2563eb","Interview":"#7c3aed","Skipped":"#a8a29e"};
 const OPEN=["To review","Check first"], KEY="jobTracker.v1";
+/* Choosing "Rejected" removes the card. A hidden record stays so the daily search does not add the job again. */
+const GONE="Rejected";
+const live=()=>jobs.filter(j=>j.status!==GONE);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https?:\/\//i.test(u||"")?u:"";
@@ -181,7 +187,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){aler
 function clean(j){
   const m=parseFloat(String(j.match??"").replace("%",""));
   return {id:j.id||uid(),role:String(j.role||"").trim(),company:String(j.company||"").trim(),
-    status:Object.hasOwn(STATUSES,j.status)?j.status:"To review",
+    status:Object.hasOwn(STATUSES,j.status)||j.status===GONE?j.status:j.status==="Offer"?"Interview":"To review",
     match:Number.isFinite(m)?Math.round(m>0&&m<=1?m*100:m):"",
     source:j.source||"",posted:j.posted||"",applied:j.applied||"",follow:j.follow||"",
     link:safe(j.link),gap:j.gap||"",notes:j.notes||"",added:/^\d{4}-\d{2}-\d{2}$/.test(j.added)?j.added:""};
@@ -249,12 +255,21 @@ $("#backup").onclick=()=>download(`jobs-backup-${iso(new Date())}.json`,JSON.str
 $("#csv").onclick=()=>{
   const k=["added","role","company","status","match","source","posted","applied","follow","link","gap","notes"];
   const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  download("jobs.csv",[k.join(","),...jobs.map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
+  download("jobs.csv",[k.join(","),...live().map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
 };
 
+let undoTimer;
+function undoBar(j,before){
+  $("#undoText").textContent=`Removed: ${j.role}, ${j.company}`;
+  $("#undo").hidden=false;
+  clearTimeout(undoTimer);undoTimer=setTimeout(()=>$("#undo").hidden=true,8000);
+  $("#undoBtn").onclick=()=>{j.status=before;$("#undo").hidden=true;save();render()};
+}
 function setStatus(id,s){
   const j=jobs.find(x=>x.id===id); if(!j||j.status===s)return;
+  const before=j.status;
   j.status=s;
+  if(s===GONE)undoBar(j,before);
   if(s==="Applied"){
     if(!j.applied)j.applied=iso(new Date());
     if(!j.follow){const d=new Date();d.setDate(d.getDate()+7);j.follow=iso(d)}
@@ -268,35 +283,36 @@ const mt=j=>j.match===""?"":`${j.match}%`;
 function filtered(){
   const today=iso(new Date());
   const q=$("#q").value.toLowerCase(),s=$("#src").value,m=+$("#min").value,d=$("#day").value;
-  return jobs.filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m)&&(!d||j.added===(d==="today"?today:d)));
+  return live().filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m)&&(!d||j.added===(d==="today"?today:d)));
 }
 
 function render(){
   $("#empty").hidden=jobs.length>0; $("#main").hidden=!jobs.length;
-  const n=s=>jobs.filter(j=>j.status===s).length, today=iso(new Date());
-  const sent=jobs.filter(j=>["Applied","Interview","Offer","Rejected"].includes(j.status)).length;
-  const heard=n("Interview")+n("Offer");
-  $("#kpis").innerHTML=[["Added today",jobs.filter(isNew).length],["Total jobs",jobs.length],["Waiting to apply",n("To review")+n("Check first")],["Applications sent",sent],["Interviews",n("Interview")],["Offers",n("Offer")],["Interview rate",sent?Math.round(heard/sent*100)+"%":"n/a"]]
+  const all=live();
+  const n=s=>all.filter(j=>j.status===s).length, today=iso(new Date());
+  const sent=n("Applied")+n("Interview");
+  const heard=n("Interview");
+  $("#kpis").innerHTML=[["Added today",all.filter(isNew).length],["Total jobs",all.length],["Waiting to apply",n("To review")+n("Check first")],["Applications sent",sent],["Interviews",n("Interview")],["Interview rate",sent?Math.round(heard/sent*100)+"%":"n/a"]]
     .map(([l,v])=>`<div class="card kpi"><span class="muted">${l}</span><b>${v}</b></div>`).join("");
   const max=Math.max(1,...Object.keys(STATUSES).map(n));
   $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,c)).join("");
   const item=(j,right)=>`<div data-id="${esc(j.id)}"><span><b>${esc(j.role)}</b><br><span class="muted">${esc(j.company)}</span></span><span>${right}</span></div>`;
-  const best=jobs.filter(j=>OPEN.includes(j.status)).sort((a,b)=>(+b.match||0)-(+a.match||0)).slice(0,5);
+  const best=all.filter(j=>OPEN.includes(j.status)).sort((a,b)=>(+b.match||0)-(+a.match||0)).slice(0,5);
   $("#best").innerHTML=best.map(j=>item(j,mt(j))).join("")||'<p class="muted">Nothing waiting.</p>';
-  const due=jobs.filter(j=>j.follow&&["Applied","Interview"].includes(j.status)).sort((a,b)=>a.follow.localeCompare(b.follow)).slice(0,5);
+  const due=all.filter(j=>j.follow&&["Applied","Interview"].includes(j.status)).sort((a,b)=>a.follow.localeCompare(b.follow)).slice(0,5);
   $("#follow").innerHTML=due.map(j=>item(j,j.follow<=today?`<b style="color:#dc2626">Due ${esc(j.follow)}</b>`:esc(j.follow))).join("")||'<p class="muted">No follow-ups set.</p>';
-  const by={};jobs.forEach(j=>{const k=j.source||"Other";by[k]=(by[k]||0)+1});
+  const by={};all.forEach(j=>{const k=j.source||"Other";by[k]=(by[k]||0)+1});
   const smax=Math.max(1,...Object.values(by));
   $("#sources").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v,smax,"var(--accent)")).join("");
   const day=$("#day").value;
-  $("#day").innerHTML='<option value="">All days</option><option value="today">Today</option>'+[...new Set(jobs.map(j=>j.added))].sort().reverse().map(d=>`<option value="${esc(d)}">${esc(dayName(d))}</option>`).join("");
+  $("#day").innerHTML='<option value="">All days</option><option value="today">Today</option>'+[...new Set(all.map(j=>j.added))].sort().reverse().map(d=>`<option value="${esc(d)}">${esc(dayName(d))}</option>`).join("");
   $("#day").value=[...$("#day").options].some(o=>o.value===day)?day:"";
   const cur=$("#src").value;
-  $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(jobs.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+  $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(all.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
   renderView();
 }
 
-const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("");
+const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")+`<option value="${GONE}">${GONE} (remove)</option>`;
 const link=j=>j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:"";
 
 function renderView(){
@@ -327,6 +343,7 @@ function edit(id){
 $("#form").onsubmit=()=>{
   const data=clean({...Object.fromEntries(new FormData($("#form"))),id:editing?.id});
   data.added=editing?editing.added:iso(new Date());
+  if(editing&&data.status===GONE&&editing.status!==GONE)undoBar(editing,editing.status);
   if(editing)Object.assign(editing,data);else jobs.push(data);
   save();setTimeout(render);
 };
