@@ -105,6 +105,10 @@ select{appearance:none;cursor:pointer;padding-right:28px!important;background-im
 .menu button[aria-selected=true]::after{content:"\2713";margin-left:auto;padding-left:14px;color:var(--accent)}
 .menu i{width:8px;height:8px;border-radius:50%;flex:none}
 .menu .danger{color:#f04438}
+.menu.inline{position:static;background:var(--chip);box-shadow:none;border-radius:0 0 8px 8px;padding:3px;border-top:1px solid var(--line)}
+.menu.inline button{padding:5px 7px}
+.menu.inline button:hover,.menu.inline button:focus-visible{background:var(--job)}
+.job select[aria-expanded=true]{border-radius:8px 8px 0 0}
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 .brand{display:flex;gap:10px;align-items:center}
 .logo{width:40px;height:40px;flex:none}
@@ -380,7 +384,7 @@ $("#main").addEventListener("click",e=>{
   const th=e.target.closest("th[data-k]");
   if(th){sort={k:th.dataset.k,dir:sort.k===th.dataset.k?-sort.dir:1};return renderView()}
   if(e.target.matches("a.edit")){e.preventDefault();return edit(e.target.closest("[data-id]").dataset.id)}
-  if(e.target.closest("a,select,tr"))return;
+  if(e.target.closest("a,select,.menu,tr"))return;
   const el=e.target.closest("[data-id]");if(el)edit(el.dataset.id);
 });
 let dragged=null;
@@ -414,6 +418,14 @@ function openMenu(sel){
     b.onclick=()=>{const v=o.value,target=menuFor,changed=target.value!==v;closeMenu(true);if(changed){target.value=v;target.dispatchEvent(new Event("change",{bubbles:true}))}};
     menu.append(b);
   }
+  if(sel.closest(".job")){ /* on a card the list is part of the card, which grows to hold it */
+    menu.classList.add("inline");sel.after(menu);
+    /* scroll only after the mouse button is released, or the release lands on another part of the card and opens the editor */
+    const list=menu,show=()=>list.scrollIntoView({block:"nearest"});
+    if(window.event&&window.event.type==="mousedown")addEventListener("mouseup",()=>setTimeout(show),{once:true});else show();
+    (menu.querySelector("[aria-selected=true]")||menu.firstChild).focus({preventScroll:true});
+    return;
+  }
   (sel.closest("dialog")||document.body).append(menu);
   const r=sel.getBoundingClientRect();
   menu.style.minWidth=r.width+"px";
@@ -440,7 +452,7 @@ if(matchMedia("(pointer:fine)").matches){
       else if(e.key==="Tab")closeMenu(true);
     }else if(e.target.matches("select")&&["Enter"," ","ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();openMenu(e.target)}
   },true);
-  addEventListener("scroll",e=>{if(menu&&!menu.contains(e.target))closeMenu()},true);
+  addEventListener("scroll",e=>{if(menu&&!menu.classList.contains("inline")&&!menu.contains(e.target))closeMenu()},true);
   addEventListener("resize",()=>closeMenu());
 }
 $("#today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
