@@ -440,9 +440,12 @@ header h1,.side .brand em{color:#2563EB!important}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const STATUSES={"To review":"#1D4ED8","Check first":"#6D28D9","Applied":"#0F766E","Interview":"#047857","Skipped":"#4B555E"};
+const STATUSES={"To review":"#1D4ED8","Check first":"#6D28D9","Applied":"#0F766E","Interview":"#047857","Skipped":"#4B555E","Rejected":"#B42318"};
+/* Board columns. Skipped and Rejected share one; each card there carries its final status as a tag. */
+const CLOSED=["Skipped","Rejected"];
+const COLUMNS=[...Object.keys(STATUSES).filter(s=>!CLOSED.includes(s)).map(s=>({name:s,color:STATUSES[s],has:[s]})),{name:"Skipped / Rejected",color:STATUSES.Skipped,has:CLOSED}];
 const OPEN=["To review","Check first"], KEY="jobTracker.v1";
-/* Choosing "Rejected" removes the card. A hidden record stays so the daily search does not add the job again. */
+/* Rejected jobs stay visible on the board and table, but are left out of the dashboard totals. */
 const GONE="Rejected";
 const live=()=>jobs.filter(j=>j.status!==GONE);
 const $=s=>document.querySelector(s);
@@ -461,7 +464,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){aler
 function clean(j){
   const m=parseFloat(String(j.match??"").replace("%",""));
   return {id:j.id||uid(),role:String(j.role||"").trim(),company:String(j.company||"").trim(),
-    status:Object.hasOwn(STATUSES,j.status)||j.status===GONE?j.status:j.status==="Offer"?"Interview":"To review",
+    status:Object.hasOwn(STATUSES,j.status)?j.status:j.status==="Offer"?"Interview":"To review",
     match:Number.isFinite(m)?Math.round(m>0&&m<=1?m*100:m):"",
     source:j.source||"",posted:j.posted||"",applied:j.applied||"",follow:j.follow||"",
     link:safe(j.link),gap:j.gap||"",notes:j.notes||"",added:/^\d{4}-\d{2}-\d{2}$/.test(j.added)?j.added:""};
@@ -529,21 +532,12 @@ $("#backup").onclick=()=>download(`jobs-backup-${iso(new Date())}.json`,JSON.str
 $("#csv").onclick=()=>{
   const k=["added","role","company","status","match","source","posted","applied","follow","link","gap","notes"];
   const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  download("jobs.csv",[k.join(","),...live().map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
+  download("jobs.csv",[k.join(","),...jobs.map(j=>k.map(x=>q(j[x])).join(","))].join("\r\n"),"text/csv");
 };
 
-let undoTimer;
-function undoBar(j,before){
-  $("#undoText").textContent=`Removed: ${j.role}, ${j.company}`;
-  $("#undo").hidden=false;
-  clearTimeout(undoTimer);undoTimer=setTimeout(()=>$("#undo").hidden=true,8000);
-  $("#undoBtn").onclick=()=>{j.status=before;$("#undo").hidden=true;save();render()};
-}
 function setStatus(id,s){
   const j=jobs.find(x=>x.id===id); if(!j||j.status===s)return;
-  const before=j.status;
   j.status=s;
-  if(s===GONE)undoBar(j,before);
   if(s==="Applied"){
     if(!j.applied)j.applied=iso(new Date());
     if(!j.follow){const d=new Date();d.setDate(d.getDate()+7);j.follow=iso(d)}
@@ -559,7 +553,7 @@ const mt=j=>j.match===""?"":`${j.match}%`;
 function filtered(){
   const today=iso(new Date());
   const q=$("#q").value.toLowerCase(),s=$("#src").value,m=+$("#min").value,d=$("#day").value;
-  return live().filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m)&&(!d||j.added===(d==="today"?today:d)));
+  return jobs.filter(j=>(!q||[j.role,j.company,j.gap,j.notes].join(" ").toLowerCase().includes(q))&&(!s||j.source===s)&&(!m||+j.match>=m)&&(!d||j.added===(d==="today"?today:d)));
 }
 
 function render(){
@@ -577,8 +571,9 @@ function render(){
     ["Total jobs",all.length,all.filter(isNew).length+" added today","#6D28D9",'<path d="M9 4h6v4H9zM4 8h16v12H4zM4 13h16"/>'],
     ["Waiting to apply",waiting,strong+" matches of 70% or more","#BE185D",'<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>']]
     .map(([l,v,sub,c,d])=>`<div class="kpi" style="background:${c}"><span class="tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span><div><span>${l}</span><b>${v}</b><small>${sub}</small></div></div>`).join("");
-  const max=Math.max(1,...Object.keys(STATUSES).map(n));
-  $("#pipeline").innerHTML=Object.entries(STATUSES).map(([s,c])=>bar(s,n(s),max,tint(c))).join("");
+  const inCol=c=>jobs.filter(j=>c.has.includes(j.status)).length;
+  const max=Math.max(1,...COLUMNS.map(inCol));
+  $("#pipeline").innerHTML=COLUMNS.map(c=>bar(c.name,inCol(c),max,tint(c.color))).join("");
   const item=(j,right)=>`<div data-id="${esc(j.id)}" title="${esc(j.role)}, ${esc(j.company)}"><span class="t"><b>${esc(j.role)}</b> <span class="muted">${esc(j.company)}</span></span><span class="tag">${right}</span></div>`;
   const best=all.filter(j=>OPEN.includes(j.status)).sort((a,b)=>(+b.match||0)-(+a.match||0)).slice(0,5);
   $("#best").innerHTML=best.map(j=>item(j,mt(j))).join("")||'<p class="muted">Nothing waiting.</p>';
@@ -588,10 +583,10 @@ function render(){
   const smax=Math.max(1,...top5(by).map(x=>x[1]));
   $("#sources").innerHTML=top5(by).map(([k,v],i)=>bar(k,v,smax,SRC[i%SRC.length])).join("");
   const day=$("#day").value;
-  $("#day").innerHTML='<option value="">All days</option><option value="today">Today</option>'+[...new Set(all.map(j=>j.added))].sort().reverse().map(d=>`<option value="${esc(d)}">${esc(dayName(d))}</option>`).join("");
+  $("#day").innerHTML='<option value="">All days</option><option value="today">Today</option>'+[...new Set(jobs.map(j=>j.added))].sort().reverse().map(d=>`<option value="${esc(d)}">${esc(dayName(d))}</option>`).join("");
   $("#day").value=[...$("#day").options].some(o=>o.value===day)?day:"";
   const cur=$("#src").value;
-  $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(all.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+  $("#src").innerHTML='<option value="">All sources</option>'+[...new Set(jobs.map(j=>j.source).filter(Boolean))].sort().map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
   renderView();drawChart();
 }
 
@@ -614,17 +609,17 @@ function drawChart(){
     days.map((d,i)=>`<g class="hit"><rect x="${x(i)-(W-L-R)/12}" y="0" width="${(W-L-R)/6}" height="${H-B}" fill="transparent"/><title>${label(d)}: ${added[i]} added, ${applied[i]} applications</title><circle cx="${x(i)}" cy="${y(added[i])}" r="4" fill="#60A5FA"/><circle cx="${x(i)}" cy="${y(applied[i])}" r="4" fill="#F472B6"/></g>`).join("")+"</svg>";
 }
 
-const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")+`<option value="${GONE}">${GONE} (remove)</option>`;
+const options=sel=>Object.keys(STATUSES).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("");
 const link=j=>j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener noreferrer">Open</a>`:"";
 
 function renderView(){
   $("#vBoard").classList.toggle("on",view==="board");$("#vTable").classList.toggle("on",view==="table");
   const list=filtered();
   if(view==="board"){
-    $("#view").innerHTML='<div class="board">'+Object.entries(STATUSES).map(([s,c])=>{
-      const col=list.filter(j=>j.status===s).sort((a,b)=>(+b.match||0)-(+a.match||0));
-      return `<div class="col" data-status="${s}"><h3 style="background:${c}"><span>${s}</span><b>${col.length}</b></h3>`+
-      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${isNew(j)?'<span class="pill new">New</span> ':""}${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+(col.length?"":'<p class="none">Nothing here</p>')+"</div>";
+    $("#view").innerHTML='<div class="board">'+COLUMNS.map(({name,color,has})=>{
+      const col=list.filter(j=>has.includes(j.status)).sort((a,b)=>(+b.match||0)-(+a.match||0));
+      return `<div class="col" data-status="${name}"><h3 style="background:${color}"><span>${name}</span><b>${col.length}</b></h3>`+
+      col.map(j=>`<article class="job" draggable="true" data-id="${esc(j.id)}"><strong>${esc(j.role)}</strong><span class="muted">${esc(j.company)}</span><br>${has===CLOSED?`<span class="pill" style="background:${STATUSES[j.status]};color:#fff">${j.status}</span>`:""}${isNew(j)?'<span class="pill new">New</span> ':""}${j.match===""?"":`<span class="pill">${mt(j)}</span>`}${j.source?`<span class="pill">${esc(j.source)}</span>`:""}<span class="pill">${link(j)||"No link"}</span><select aria-label="Status">${options(j.status)}</select></article>`).join("")+(col.length?"":'<p class="none">Nothing here</p>')+"</div>";
     }).join("")+"</div>";
   }else{
     const rows=[...list].sort((a,b)=>{const x=a[sort.k],y=b[sort.k];return (sort.k==="match"?(+x||0)-(+y||0):String(x).localeCompare(String(y)))*sort.dir});
@@ -645,7 +640,6 @@ function edit(id){
 $("#form").onsubmit=()=>{
   const data=clean({...Object.fromEntries(new FormData($("#form"))),id:editing?.id});
   data.added=editing?editing.added:iso(new Date());
-  if(editing&&data.status===GONE&&editing.status!==GONE)undoBar(editing,editing.status);
   if(editing)Object.assign(editing,data);else jobs.push(data);
   save();setTimeout(render);
 };
@@ -669,7 +663,13 @@ let dragged=null;
 $("#view").addEventListener("dragstart",e=>{const el=e.target.closest(".job");if(el){dragged=el.dataset.id;e.dataTransfer.setData("text/plain",dragged)}});
 $("#view").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();c.classList.add("over")}});
 $("#view").addEventListener("dragleave",e=>e.target.closest(".col")?.classList.remove("over"));
-$("#view").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();c.classList.remove("over");setStatus(dragged,c.dataset.status)}});
+$("#view").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c){e.preventDefault();c.classList.remove("over");dropOn(dragged,c.dataset.status)}});
+/* A card dropped on the shared column becomes Rejected if you had applied, otherwise Skipped. */
+function dropOn(id,col){
+  const j=jobs.find(x=>x.id===id); if(!j)return;
+  if(col!==COLUMNS[COLUMNS.length-1].name)return setStatus(id,col);
+  if(!CLOSED.includes(j.status))setStatus(id,["Applied","Interview"].includes(j.status)?"Rejected":"Skipped");
+}
 
 /* Two pages in one file: #overview and #board, sharing the same saved jobs. */
 function page(){
@@ -692,9 +692,9 @@ function openMenu(sel){
   menu=document.createElement("div");menu.className="menu";menu.setAttribute("role","listbox");
   for(const o of sel.options){
     const b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",o.selected);
-    const color=o.value===GONE?"#ff7a6b":STATUSES[o.value];
-    if(color){const dot=document.createElement("i");dot.style.background=o.value===GONE?color:tint(color);b.append(dot)}
-    b.append(o.text);if(o.value===GONE)b.className="danger";
+    const color=STATUSES[o.value];
+    if(color){const dot=document.createElement("i");dot.style.background=tint(color);b.append(dot)}
+    b.append(o.text);
     b.onclick=()=>{const v=o.value,target=menuFor,changed=target.value!==v;closeMenu(true);if(changed){target.value=v;target.dispatchEvent(new Event("change",{bubbles:true}))}};
     menu.append(b);
   }
